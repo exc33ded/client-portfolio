@@ -1,3 +1,4 @@
+/* Designed and built by Mohammed Sarim, https://github.com/exc33ded */
 /* ═══════════════════════════════════════════════════════════════
    SUMMIT INTRO — three checkpoints, then it gets out of the way.
      title ──scroll──▶ view (orbit around him) ──scroll──▶ portfolio
