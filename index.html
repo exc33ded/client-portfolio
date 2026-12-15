@@ -43,10 +43,7 @@ a { color:inherit; }
 .frame { position:relative; border-radius:10px; overflow:hidden; background:var(--ridge); }
 .go { justify-self:start; display:inline-block; padding:.9rem 1.5rem; border-radius:99px; background:var(--snow); color:var(--night); font-weight:500; text-decoration:none; transition:background .2s; }
 .go:hover { background:var(--dawn); }
-.status { justify-self:start; padding:.9rem 0; color:var(--dawn); font-weight:500; }
 
-.stops { list-style:none; padding:0; }
-.stops li { position:absolute; left:var(--l); top:var(--t); padding:.3rem .75rem; translate:-50% -50%; background:var(--night); border:1px solid #b27d62; border-radius:99px; font-size:clamp(.78rem,1.15vw,1rem); white-space:nowrap; }
 
 .around { padding:clamp(4rem,11vh,8rem) var(--pad) 0; display:grid; gap:1.6rem; }
 .strip { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; }
@@ -63,8 +60,6 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
   .opening h1,.opening p { max-width:none; }
   .phase header { grid-template-columns:1fr; }
   .strip { grid-template-columns:1fr; }
-  .stops { display:flex; flex-wrap:wrap; gap:.5rem; padding:1rem; }
-  .stops li { position:static; translate:none; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .go { transition:none; } }
 </style>
@@ -79,7 +74,7 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
     <span class="tag l">Bare model</span><span class="tag r">Finished render</span>
     <div class="opening">
       <h1>One portfolio, three phases</h1>
-      <p>A developer's site that started as a technical page and is moving into a mountain world, modelled and rendered in Blender. Drag across the picture.</p>
+      <p>A developer's site that started as a technical page and moved into a mountain world, modelled and rendered in Blender. Drag across the picture.</p>
     </div>
   </section>
 
@@ -94,7 +89,7 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
 
   <section class="phase">
     <header>
-      <h2><span>Phase 2: how it is now</span>The mountain opens it</h2>
+      <h2><span>Phase 2: the first step</span>The mountain opens it</h2>
       <p>The sun comes up behind him. You look around him through 270 degrees, then fly at the summit, which turns into a contour map and breaks into the pixels that build the page.</p>
     </header>
     <a class="frame" href="phase-2/" tabindex="-1" aria-hidden="true"><video id="clip" muted loop playsinline preload="none" poster="media/final.webp"></video></a>
@@ -103,16 +98,11 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
 
   <section class="phase">
     <header>
-      <h2><span>Phase 3: where it is going</span>The mountain becomes it</h2>
-      <p>The last step is to stop leaving the mountain. The range turns into a map, and an old propeller plane carries you between its stops. Each stop holds part of the portfolio.</p>
+      <h2><span>Phase 3: the new version</span>The mountain becomes it</h2>
+      <p>The portfolio never leaves the mountain. After the sunrise he skis down one long slope, and every scroll brings him to the next board: projects, more work, skills, how he works, about, and a camp at dusk where you can write to him.</p>
     </header>
-    <div class="frame">
-      <img src="media/map.webp" alt="Contour drawing of the mountain made from its real heights" loading="lazy">
-      <ul class="stops" aria-label="Planned stops">
-        <li style="--l:50%;--t:36%">Projects</li><li style="--l:27%;--t:60%">Skills</li><li style="--l:71%;--t:57%">How he works</li><li style="--l:44%;--t:88%">More work</li><li style="--l:84%;--t:80%">About and contact</li>
-      </ul>
-    </div>
-    <p class="status">In progress. This map is the plan, drawn from the real terrain.</p>
+    <a class="frame" href="phase-3/" tabindex="-1" aria-hidden="true"><img src="media/phase-3.webp" alt="" loading="lazy"></a>
+    <a class="go" href="phase-3/">Open phase 3</a>
   </section>
 
   <section class="around">

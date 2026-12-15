@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saim Shakeel, Python backend and Android developer</title>
+<meta name="description" content="Walk down the mountain through the work of Saim Shakeel: three projects, seven links to more work, skills, how he works and a way to write to him.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="journey/journey.css">
+<script>
+  // The 3D journey needs WebGL 2, motion and a real graphics chip; everyone else (and ?text) gets the same content as a normal page
+  const drawnByProcessor = () => {                             // graphics acceleration is off or missing: the 3D could only crawl. ?3d opens it anyway
+    const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!c) return true;
+    const e = c.getExtension('WEBGL_debug_renderer_info'), chip = e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; c.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|Basic Render|llvmpipe|software/i.test(chip);
+  };
+  if (window.WebGL2RenderingContext && !/[?&]text\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!/[?&]3d\b/.test(location.search) && drawnByProcessor()) document.documentElement.classList.add('slow');
+    else {
+    document.documentElement.classList.add('live');
+    for (const f of ['height.bin', 'trees.bin', 'rocks.bin', 'ices.bin', 'grass.bin', 'world.json', 'models.glb']) {       // ask for the world now, not after the scripts
+      const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'journey/data/' + f; document.head.append(l);
+    }
+  }
+</script>
+<script type="importmap">{ "imports": { "three": "./journey/vendor/three.module.js", "three/addons/": "./journey/vendor/addons/" } }</script>
+<link rel="modulepreload" href="journey/vendor/three.core.js">
+<link rel="modulepreload" href="journey/vendor/three.module.js">
+<link rel="modulepreload" href="journey/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="journey/vendor/addons/renderers/CSS3DRenderer.js">
+<link rel="modulepreload" href="journey/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="journey/vendor/addons/utils/SkeletonUtils.js">
+<script type="module" src="journey/journey.js"></script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="boards"></div>
+
+<header id="bar">
+  <a class="name" href="#hello">Saim Shakeel</a>
+  <nav aria-label="Main">
+    <a href="#ecommerce">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="tools"><a href="../" aria-label="All phases">&larr;</a><button id="sound" type="button" aria-pressed="false">Sound off</button><a id="mode" href="?text">Read as text</a></div>
+</header>
+
+<div id="intro" data-state="title" role="region" aria-label="Opening: he watches the sun rise over snowy mountains">
+  <video id="introRise" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+  <canvas id="introCanvas" aria-hidden="true"></canvas>
+  <p id="introTitle"><span class="it-lead">A world to</span> <span class="it-word">Explore</span></p>
+  <p id="introCue"><span>Scroll</span><i aria-hidden="true"></i></p>
+  <p id="introHint"></p>
+</div>
+
+<div id="title">
+  <p><span>A world to</span> <b>Explore</b></p>
+  <p id="cue">Getting the mountain ready</p>
+</div>
+
+<p id="why">This is the simple version, because your browser is not using the graphics card. For the 3D mountain, turn on graphics acceleration in the browser's settings and restart it, or <a href="?3d">open it anyway</a> (it will be slow).</p>
+<main id="content">
+  <section id="hello" data-trail="Start here">
+    <h1>Saim Shakeel</h1>
+    <p class="lead">Python backend and Android developer, Uttar Pradesh, India</p>
+    <p>I architect resilient Python backend monoliths and fault-tolerant Android systems with Kotlin, built on principles of structural integrity, precision engineering and monumental scale.</p>
+    <dl class="figures">
+      <div><dt>Level</dt><dd>Fresher</dd></div>
+      <div><dt>Daily transactions</dt><dd>10K+</dd></div>
+      <div><dt>Uptime</dt><dd>99.9%</dd></div>
+      <div><dt>Latency</dt><dd>&lt;50ms</dd></div>
+    </dl>
+    <h2>On the way down</h2>
+    <ul class="ahead">
+      <li><a href="#ecommerce">Three projects</a></li>
+      <li><a href="#links">Seven links</a></li>
+      <li><a href="#skills">Ten skills</a></li>
+      <li><a href="#process">How I work</a></li>
+      <li><a href="#about">About me</a></li>
+      <li><a href="#contact">Write to me</a></li>
+    </ul>
+  </section>
+
+  <section id="ecommerce" data-trail="E-commerce API">
+    <p class="kind">Project 1 of 3. Backend, Python</p>
+    <h2>E-Commerce Backend API</h2>
+    <p>Monolithic RESTful transaction engine engineered with Django &amp; PostgreSQL. Features connection pooling, distributed caching, and automated idempotency handling <strong>10K+ daily transactions</strong> with sub-50ms latency.</p>
+    <dl class="figures"><div><dt>Transactions a day</dt><dd>10K+</dd></div><div><dt>Latency</dt><dd>&lt;50ms</dd></div></dl>
+    <ul class="stack" aria-label="Built with"><li>Django</li><li>PostgreSQL</li><li>REST API</li><li>Docker</li><li>Redis</li></ul>
+    <p class="soon">Project link coming soon</p>
+  </section>
+
+  <section id="fitness" data-trail="Fitness app">
+    <p class="kind">Project 2 of 3. Android, Kotlin</p>
+    <h2>Fitness Architecture App</h2>
+    <p>Constructed with modern declarative UI via Jetpack Compose and local offline-first SQLite through Room DB. Delivers real-time telemetry tracking, background sensor synchronization, and comprehensive biometrics analytics.</p>
+    <dl class="figures"><div><dt>Works</dt><dd>Offline first</dd></div><div><dt>Tracking</dt><dd>Real time</dd></div></dl>
+    <ul class="stack" aria-label="Built with"><li>Kotlin</li><li>Jetpack Compose</li><li>Room DB</li><li>Coroutines</li></ul>
+    <p class="soon">Project link coming soon</p>
+  </section>
+
+  <section id="tasks" data-trail="Task manager">
+    <p class="kind">Project 3 of 3. Async backend, FastAPI</p>
+    <h2>Task Management Protocol</h2>
+    <p>High-concurrency task orchestration engine leveraging Python FastAPI and asynchronous WebSockets. Implements role-based access tokens, live duplex event pipelines, and real-time operational status dashboards.</p>
+    <dl class="figures"><div><dt>Updates</dt><dd>Live, both ways</dd></div><div><dt>Access</dt><dd>Role based</dd></div></dl>
+    <ul class="stack" aria-label="Built with"><li>FastAPI</li><li>Python 3.12</li><li>WebSocket</li><li>AsyncIO</li></ul>
+    <p class="soon">Project link coming soon</p>
+  </section>
+
+  <section id="links" data-trail="More work">
+    <h2>More work</h2>
+    <p>Machine learning labs, live deployments and published documentation.</p>
+    <ul class="links">
+      <li><a href="https://colab.research.google.com/drive/1I4OftnWvh8kix3Jxvd7Y7GWWhY6c3hJp#scrollTo=SRTdJyGlak0y" target="_blank" rel="noopener noreferrer">Deep Learning Project <span>AI research, Colab</span></a></li>
+      <li><a href="https://prediction-analysis-bice.vercel.app/" target="_blank" rel="noopener noreferrer">Prediction Analysis <span>Analytics</span></a></li>
+      <li><a href="https://smart-content-generator.streamlit.app/" target="_blank" rel="noopener noreferrer">Smart Content Generator <span>Generator</span></a></li>
+      <li><a href="https://jobnagri.com/" target="_blank" rel="noopener noreferrer">JobNagri Platform <span>Job portal</span></a></li>
+      <li><a href="https://genzigs.com/" target="_blank" rel="noopener noreferrer">GenZigs <span>Portal</span></a></li>
+      <li><a href="https://tasbih.world/" target="_blank" rel="noopener noreferrer">Tasbih World <span>Utility</span></a></li>
+      <li class="apart"><a href="https://sites.google.com/view/privacy-policy-daylio/home" target="_blank" rel="noopener noreferrer">Daylio Privacy Policy <span>App document</span></a></li>
+    </ul>
+  </section>
+
+  <section id="skills" class="ice" data-trail="Skills">
+    <h2>Skills</h2>
+    <div class="bands">
+      <div><h3>Backend</h3><ul>
+        <li style="--v:95%">Python Core <span>95%</span></li><li style="--v:88%">Django / Flask <span>88%</span></li><li style="--v:90%">FastAPI / Async <span>90%</span></li></ul></div>
+      <div><h3>Mobile</h3><ul>
+        <li style="--v:92%">Kotlin Native <span>92%</span></li><li style="--v:85%">Jetpack Compose <span>85%</span></li><li style="--v:82%">Room SQLite <span>82%</span></li></ul></div>
+      <div><h3>Infrastructure and data</h3><ul>
+        <li style="--v:96%">REST &amp; WebSocket <span>96%</span></li><li style="--v:88%">PostgreSQL Core <span>88%</span></li><li style="--v:80%">Docker Container <span>80%</span></li><li style="--v:78%">CI/CD Pipelines <span>78%</span></li></ul></div>
+    </div>
+  </section>
+
+  <section id="process" data-trail="How I work">
+    <h2>How I work</h2>
+    <ol class="steps">
+      <li><h3>Structural Analysis</h3><p>In-depth architectural scoping, domain constraint mapping, database schema sizing, and stress-factor calculations.</p></li>
+      <li><h3>Drafting &amp; Blueprinting</h3><p>Designing contract-first OpenAPI definitions, relational constraints, concurrency models, and Android view hierarchy.</p></li>
+      <li><h3>Monolithic Assembly</h3><p>Developing robust Python backend services, asynchronous worker threads, reactive Kotlin Compose layers, and Room DB caches.</p></li>
+      <li><h3>Stress Verification</h3><p>Rigorous load testing, memory profiling, benchmark profiling, containerized deployment, and continuous integration.</p></li>
+    </ol>
+  </section>
+
+  <section id="about" data-trail="About">
+    <div class="face"><img src="res/hero-visual.jpg" alt="Saim Shakeel" width="120" height="120"><div><h2>About me</h2><p class="lead">Foundations in Python &amp; Kotlin</p></div></div>
+    <p>With over 7 years of building software, I specialize in crafting monolithic, high-throughput backend systems in Python and constructing resilient native Android applications with Kotlin.</p>
+    <p>My methodology treats software development with the rigor of structural architecture: every schema is load-tested, every API endpoint is reinforced against concurrency spikes, and every mobile client is engineered for durability, battery efficiency, and offline resilience.</p>
+  </section>
+
+  <section id="contact" class="letter" data-trail="Contact">
+    <h2>Write to me</h2>
+    <p>I am available for backend architecture, high-load Python API development, and specialized native Android applications.</p>
+    <form id="form">
+      <label>Your name <input name="name" required autocomplete="name"></label>
+      <label>Your email <input name="email" type="email" required autocomplete="email"></label>
+      <label class="wide">Message <textarea name="message" rows="4" required></textarea></label>
+      <div class="wide send"><button type="submit">Write the email</button><p id="said" role="status">Opens in your email app, ready to send.</p></div>
+    </form>
+    <ul class="reach">
+      <li><a href="mailto:aims3328@gmail.com">aims3328@gmail.com</a></li>
+      <li><a href="https://www.linkedin.com/in/saim-shakeel/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href="https://github.com/saim963" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li>Uttar Pradesh, India</li>
+    </ul>
+  </section>
+</main>
+
+<nav id="trail" aria-label="Stops on the trail"><ol></ol><button id="next" type="button"></button></nav>
+<footer>&copy; 2026 Saim Shakeel</footer>
+</body>
+</html>
