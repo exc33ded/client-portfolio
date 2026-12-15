@@ -5,11 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Saim Shakeel — Python Backend &amp; Android Architect</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="intro.css">
+  <script>
+    // Summit intro is opt-out: no WebGL, reduced motion, a #section link or the back button all go straight to the page
+    if (window.WebGLRenderingContext && window.createImageBitmap && window.ResizeObserver && !location.hash &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        (performance.getEntriesByType('navigation')[0] || {}).type !== 'back_forward')
+      document.documentElement.classList.add('has-intro', 'in-intro');
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="theme-monolith">
+
+  <!-- ═══════════════════════════ SUMMIT INTRO ══════════════════════════
+       Modelled and rendered in Blender. Runtime: intro.js (removes this node when done) -->
+  <div id="intro" role="region" aria-label="Intro: a figure in a blue jacket watches the sun rise over snowy mountains" data-state="title">
+    <video id="introRise" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <video id="introFly" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <canvas id="introCanvas" aria-hidden="true"></canvas>
+    <p id="introTitle"><span class="it-lead">A world to</span> <span class="it-word">Explore</span></p>
+    <p id="introCue" class="mono"><span>Scroll</span><i aria-hidden="true"></i></p>
+    <p id="introHint" class="mono">Move the mouse to look around  ·  Keep scrolling to enter</p>
+    <p id="introApex" class="mono" aria-hidden="true">+1480M // APEX</p>
+    <p id="introNote" class="mono">Modelled &amp; rendered in Blender</p>
+    <button id="introSkip" class="mono" type="button">Skip intro</button>
+  </div>
 
   <!-- ═══════════════════════════════════════════════
        TACTILE CONCRETE TEXTURE & GRAIN OVERLAY
@@ -626,6 +648,7 @@
     </div>
   </footer>
 
+  <script src="intro.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

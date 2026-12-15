@@ -39,13 +39,15 @@ document.addEventListener('DOMContentLoaded', () => {
   initCursor();
   initNav();
   initProgress();
-  initReveal();
-  initHero();
-  initCardCanvases();
   initSkillBars();
   initLinkCards();
   initContactForm();
-  if (!reducedMotion) initArchitecturalCanvas();
+  // Everything that animates waits for the summit intro, so it isn't spending frames behind it
+  window.introDone.then(() => { initReveal(); initHero(); });
+  window.introGone.then(() => {
+    initCardCanvases();
+    if (!reducedMotion) initArchitecturalCanvas();
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -84,14 +86,10 @@ function initCursor() {
     }
   }, { once: false, passive: true });
 
-  let ox = mouse.tx, oy = mouse.ty;
-
   (function loop() {
-    ox += (mouse.tx - ox) * 0.14;
-    oy += (mouse.ty - oy) * 0.14;
-
-    outer.style.left = ox + 'px';
-    outer.style.top  = oy + 'px';
+    // Box and dot are both pinned to the pointer: no trailing
+    outer.style.left = mouse.tx + 'px';
+    outer.style.top  = mouse.ty + 'px';
     inner.style.left = mouse.tx + 'px';
     inner.style.top  = mouse.ty + 'px';
     requestAnimationFrame(loop);
