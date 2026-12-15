@@ -1,3 +1,4 @@
+/* Designed and built by Mohammed Sarim, https://github.com/exc33ded */
 /* The walk down the mountain. One scroll, swipe or key press = one stop: he travels there, then the view holds still.
    World files in data/ come from Blender and blender/world/*.py. Blender axes (x, y forward, z up) become three's (x, z, -y).
    The text lives in index.html; here each <section> is stood up in the valley as a board. */
