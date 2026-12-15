@@ -210,7 +210,8 @@ async function start() {
   const wood = patch(new THREE.MeshLambertMaterial({ color: 0x8a6039 }), { vary: 'varying vec3 wp, wn;', vert: WORLD, uniforms: { D }, uni: 'uniform sampler2D D;',
     color: 'vec3 g=texture2D(D,vec2(wp.x*.13+wp.z*.2,wp.y*2.3)).rgb,k=texture2D(D,wp.xy*.9).rgb; diffuseColor.rgb*=.45+.75*g.r+.25*k.g;' });
   const plankG = model('Plank').geometry, postG = model('Post').geometry, cubeG = new THREE.BoxGeometry(1, 1, 1), lantern = model('Lantern');
-  const PLACE = { hello: 'hello', ecommerce: 'p1', fitness: 'p2', tasks: 'p3', skills: 'skills', process: 'process', links: 'links', about: 'about', contact: 'contact' };
+  // which of the valley's places (named in world.json after the first order) each board stands in; their order down the hill must match index.html
+  const PLACE = { hello: 'hello', ecommerce: 'p1', fitness: 'p2', tasks: 'p3', links: 'skills', skills: 'process', process: 'links', about: 'about', contact: 'contact' };
   const WIDE = { skills: 800, process: 800, contact: 760, about: 680, hello: 700, links: 640 };
   const stops = [{ id: '', name: 'Ridge', y: 0 }];
   for (const el of document.querySelectorAll('#content > section')) {
@@ -256,6 +257,7 @@ async function start() {
       const lamp = lantern.clone(), lx = -s.side * (bw / 2 + 0.30); const spot = V(lx, 0, 0.25).applyEuler(s.group.rotation); lamp.position.set(lx, ground(c.x + spot.x, c.z + spot.z) - c.y - 0.03, 0.25); lamp.scale.setScalar(1.15); s.group.add(lamp); s.lamp = lamp;
       settle(s.group); s.sign.rotation.copy(s.group.rotation); s.sign.position.copy(c).add(V(0, 0, 0.012).applyEuler(s.group.rotation)); s.sign.scale.setScalar(PX);
       const cx = phone ? VW / 2 : s.side > 0 ? VW - 48 - w * fit / 2 : 48 + w * fit / 2, cy = top + room / 2;
+      s.rect = [cx - w * fit / 2, cx + w * fit / 2, cy - s.el.offsetHeight * fit / 2, cy + s.el.offsetHeight * fit / 2];
       const off = V(-(cx - VW / 2) / fit * PX, (cy - VH / 2) / fit * PX, VH / fit * PX / (2 * half)).applyEuler(s.group.rotation);
       s.cam = { p: c.clone().add(off), q: new THREE.Quaternion().setFromEuler(s.group.rotation) };
     }
@@ -367,27 +369,40 @@ async function start() {
   function follow(y, p, q, dt) {                                   // behind and above him, looking down the trail; on the ridge lower, with the peak ahead
     const ridge = 1 - smoothstep(y, 0.5, 15), him = trail(y), back = phone ? 6.4 : 5.8;
     trail(y - back, p); p.x = lerp(p.x, him.x, 0.35); p.y = him.y + 2.7;
-    const want = Math.max(0, ground(p.x, p.z) + 1.4 - p.y); lift = dt ? lift + (want - lift) * (1 - Math.exp(-dt * 5)) : want; p.y += lift;
+    const want = Math.max(0, ground(p.x, p.z) + 1.4 - p.y); lift = dt ? lift + (want - lift) * (1 - Math.exp(-dt * Math.max(5, Math.abs(vel) * 0.5))) : want; p.y += lift;
     trail(y + 7, aim); aim.y = lerp(aim.y, him.y, 0.35) + (phone ? 1.5 : 1.15); q.setFromRotationMatrix(eyes.lookAt(p, aim, camera.up));
     if (ridge > 0) { p.lerp(tmp.set(him.x + 0.43, him.y + 1.82, him.z + 7.2), ridge); q.slerp(qa.setFromEuler(eu.set(0.0620, VW < VH ? 0.0081 : -0.0279, 0, 'YXZ')), ridge); eu.order = 'XYZ'; }
     still1 = ridge; PLATE.worn.value = smoothstep(ridge, 0.35, 1);
   }
-  let moving = false, pace = 8, landed = true, push = 0, pushTo = 0, quiet = 0, armed = true, armT = 0, lookX = 0, lookY = 0, wantX = 0, wantY = 0, mx = 0, my = 0, drag = null;
+  const e1 = V(), e2 = V(), t1 = new THREE.Quaternion(), t2 = new THREE.Quaternion(); let unsettled = 0, r1 = 0, r2 = 0;
+  const line_ = (v, far, out) => { let x = 0, y = 0; if (far > 0.1) { for (const k of [-1, -0.5, 0, 0.5, 1]) { trail(v + k * far, out); x += out.x / 5; y += out.y / 5; } trail(v, out); out.x = x; out.y = y; return out; } return trail(v, out); };
+  const clear = over => over > 1.4 ? 0 : 0.7 + Math.max(0, over) ** 2 / 2.8 - over;      // how much to rise to stay out of the snow, starting gently
+  let moving = false, rush = false, asked = -1e4, goal = 0, landed = true, push = 0, pushTo = 0, quiet = 0, armed = true, lookX = 0, lookY = 0, wantX = 0, wantY = 0, mx = 0, my = 0, drag = null;
   const soft = t => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
   const stand = (s, w) => { if (s.cam && w > 0) { camera.position.lerp(s.cam.p, w); camera.quaternion.slerp(s.cam.q, w); } };
   function frame(dt) {
     if (moving) {                                              // always heading for stops[at], from wherever he is and however fast he is going
-      const left = stops[at].y - u, want = Math.sign(left) * Math.min(pace, Math.abs(left) * 2.9); let change = (want - vel) * (1 - Math.exp(-dt * 13));
-      if (want * vel < 0 || Math.abs(want) > Math.abs(vel)) change = clamp(change, -pace * 1.6 * dt, pace * 1.6 * dt);    // push off gently
-      vel += change; u = clamp(u + vel * dt, 0, stops.at(-1).y + 0.5);
+      const left = stops[at].y - u;
+      // one eased spring, so any distance and any change of mind stays smooth; quicker when several stops are asked for in a row
+      const w = rush ? 6 : 4, f = Math.exp(-w * dt); goal += (stops[at].y - goal) * (1 - f); const a = u - goal, k = (vel + w * a) * dt; u = goal + (a + k) * f; vel = (vel - w * k) * f;
+      u = clamp(u, 0, stops.at(-1).y + 0.5);
       if (!landed && Math.abs(left) < 0.5) { landed = true; arrive(); }
-      if (Math.abs(stops[at].y - u) < 0.008 && Math.abs(vel) < 0.04) { u = stops[at].y; vel = 0; moving = false; }
-      for (const [i, s] of stops.entries()) s.near = clamp((s.near || 0) + (i === at ? 1.5 : -1.5) * dt, 0, 1);
-    } else { u = stops[at].y; vel = 0; stops.forEach((s, i) => { s.near = i === at ? 1 : 0; }); }
+      if (Math.abs(stops[at].y - u) < 0.008 && Math.abs(vel) < 0.04) { u = goal = stops[at].y; vel = 0; moving = false; }
+      for (const [i, s] of stops.entries()) s.near = clamp((s.near || 0) + (i === at ? 1 : -1) * (rush ? 3 : 1.5) * dt, 0, 1);
+    } else { u = goal = stops[at].y; vel = 0; stops.forEach((s, i) => { s.near = i === at ? 1 : 0; }); }
     follow(u, camera.position, camera.quaternion, dt);
-    let hold = 0; for (const s of stops) if (s.near > 0) { const w = soft(s.near) * soft(1 - Math.abs(u - s.y) / 6.5); stand(s, w); s.seen = w > 0 || s === stops[at]; if (s === stops[at]) hold = w; } else s.seen = false;
+    let hold = 0; for (const s of stops) if (s.near > 0) { const w = soft(s.near) * soft(1 - Math.abs(u - s.y) / 6.5) * (1 - smoothstep(Math.abs(vel), 20, 45)); stand(s, w); s.seen = w > 0 || s === stops[at]; if (s === stops[at]) hold = w; } else s.seen = false;
+    // eased twice, measured from where he is on the trail: boards he rushes past cannot tug at the camera, and it never trails behind him
+    const ease = dt ? 1 - Math.exp(-dt * 10) : 1; trail(u, tmp); camera.position.sub(tmp); e1.lerp(camera.position, ease); e2.lerp(e1, ease); t1.slerp(camera.quaternion, ease); t2.slerp(t1, ease);
+    unsettled = e2.distanceTo(camera.position) + t2.angleTo(camera.quaternion); camera.position.copy(e2).add(tmp); camera.quaternion.copy(t2);
+    // at speed the camera rides an averaged line, so the level shelf at each stop is no kerb, and it rises before a bump instead of at it
+    const far = Math.abs(vel) * 0.1, ox = e2.x, line = line_(u, far, aim), oy = line.y + e2.y; camera.position.x += line.x - tmp.x; camera.position.y = oy; let need = 0;
+    for (let k = -4; k <= 4; k++) { const v = u + k * far * 0.6, q = line_(v, far, aim); need = Math.max(need, clear(q.y + e2.y - ground(q.x + ox, q.z + e2.z))); }
+    r1 += (need - r1) * ease; r2 += (r1 - r2) * ease; unsettled += Math.abs(need - r2); camera.position.y += r2;
+    const over = camera.position.y - ground(camera.position.x, camera.position.z); if (over < 0.4) camera.position.y += 0.4 - over;
     const wide = lerp(VW < VH ? 60 : 50, STILL(), still1) + Math.min(9, Math.max(0, Math.abs(vel) - 7) * 0.35) * (1 - hold); if (Math.abs(wide - camera.fov) > 0.01) { camera.fov = wide; camera.updateProjectionMatrix(); }      // a little wider at speed
-    const free = stops[at].el ? 0.30 * (1 - hold) : 0.75;       // look around: wide on the ridge, some on the move, still at a board
+    const b = stops[at].rect, off = b && (mx || my) ? Math.max(b[0] - (mx + 1) * VW / 2, (mx + 1) * VW / 2 - b[1], b[2] - (my + 1) * VH / 2, (my + 1) * VH / 2 - b[3], 0) : 0;
+    const free = stops[at].el ? 0.30 * (1 - hold * (1 - soft(off / 220))) : 0.75;       // look around: wide on the ridge, some on the move and over the landscape; still while the mouse is on the board, measured where the board rests so it cannot rock
     if (!drag) { wantX = -mx * free; wantY = -my * free * 0.35; }
     const k = 1 - Math.exp(-dt * (drag ? 14 : 4)); lookX += (wantX - lookX) * k; lookY += (wantY - lookY) * k;
     push += (pushTo - push) * (1 - Math.exp(-dt * 12)); quiet += dt; if (quiet > 0.3) pushTo = 0;                 // a light pull gives, then springs back
@@ -423,10 +438,11 @@ async function start() {
   }
   function go(i, how = 'push') {
     if (asleep) { wanted = i; if (ready) wakeUp(); return; }
-    closing = 0;
+    closing = 0; clearTimeout(leaving);                         // a newer wish beats the automatic first step
     i = clamp(i, 0, stops.length - 1); if (!ready || i === at) return;
     for (const s of stops) if (s.el) { s.el.classList.remove('here'); s.el.inert = true; s.el.scrollTop = 0; }
-    if (Math.abs(vel) < 0.5 && stops[i].y > u) shove = 0; at = i; landed = false; moving = true; drag = null; mark(); const far = Math.abs(stops[i].y - u); pace = clamp(far / (far < 30 ? 2.9 : 4), 6, 52);   // next stop in about four seconds, the whole mountain in about six
+    if (Math.abs(vel) < 0.5 && stops[i].y > u) shove = 0; at = i; landed = false; moving = true; drag = null; mark();
+    const now = performance.now(); rush = now - asked < 900; asked = now;
     if (how) history.pushState(null, '', stops[i].id ? '#' + stops[i].id : location.pathname + location.search);
   }
   const index = () => Math.max(0, stops.findIndex(s => s.id === decodeURIComponent(location.hash.slice(1))));
@@ -436,12 +452,16 @@ async function start() {
 
   const canScroll = (t, d) => { const s = t.closest && t.closest('textarea, section.here'); return s && s.scrollHeight > s.clientHeight + 2 && (d > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 1); };
   const pull = () => { quiet = 0; if (Math.abs(pushTo) < 1) return false; const s = Math.sign(pushTo); pushTo = 0; go(at + s); return true; };
-  const rearm = ms => { clearTimeout(armT); armT = setTimeout(() => { armed = true; }, ms); };
-  addEventListener('wheel', e => {                              // one gesture, one stop: the tail of a trackpad swipe is ignored
+  let wheelAt = -1e4, rest = 0, way = 0, flow = 0, peak = 0, low = Infinity;
+  addEventListener('wheel', e => {                              // one gesture, one stop, however quickly the next one follows
     if (e.ctrlKey) return;
-    if (canScroll(e.target, e.deltaY)) { armed = false; rearm(260); return; }
-    e.preventDefault(); if (asleep) return; const fresh = armed; rearm(170); if (!fresh || !ready) return;
-    pushTo = clamp(pushTo + e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? VH : 1) / STEP, -1, 1); if (pull()) armed = false;
+    const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? VH : 1), size = Math.abs(px), gap = e.timeStamp - wheelAt, notch = e.deltaMode === 1 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0); wheelAt = e.timeStamp;      // the event's own time: a late frame must not merge two flicks
+    if (canScroll(e.target, e.deltaY)) { armed = false; rest = 260; way = Math.sign(px); flow = peak = 0; low = Infinity; return; }
+    e.preventDefault(); if (asleep || !ready) return;
+    flow = gap > 170 ? size : flow * 0.6 + size * 0.4; peak = Math.max(peak, flow); if (flow < peak * 0.6) low = Math.min(low, flow);
+    if (!armed && (gap > (rest || (notch ? 100 : 170)) || (size >= 8 && px * way < 0) || (!notch && flow > low * 1.8 + 8))) { armed = true; pushTo = 0; }      // a pause, the other way, or a trackpad's fading tail picking up again: a new gesture
+    rest = 0; if (!armed) return;
+    pushTo = clamp(pushTo + px / STEP, -1, 1); if (pull()) { armed = false; way = Math.sign(px); peak = flow; low = Infinity; }
   }, { passive: false });
   addEventListener('keydown', e => {
     if (asleep) return;
@@ -486,7 +506,7 @@ async function start() {
   let rs = 0; layout(); addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(layout, 80); });
   let tock = 0, look_ = true, closing = 0, last = 0, slow = 0, seen = 0;
   function draw(dt) {
-    look_ = Math.abs(lookX) + Math.abs(lookY) + Math.abs(push) > 1e-4;
+    look_ = Math.abs(lookX) + Math.abs(lookY) + Math.abs(push) + unsettled > 1e-4;
     if (closing > 0 && (closing -= dt) <= 0 && at === 0) { asleep = true; intro.back(); setTimeout(() => { if (asleep) renderer.setAnimationLoop(null); }, 600); }
     frame(dt); time.value += dt; dawn = Math.min(1, dawn + dt / 2.6); ski(dt); daylight(); sky.position.copy(camera.position); sky.rotation.x = 0.0162 * still1;
     const c = trail(u, tmp); sun.target.position.set(c.x, c.y, c.z - 4); sun.position.copy(sun.target.position).addScaledVector(sunDir, 45);
@@ -520,7 +540,7 @@ async function start() {
     if (ms < 250) { seen++; if (ms > 21) slow++; }
     if (seen >= 24) { if (slow > 9 && tier > 0) { tier--; sharpen(); } seen = slow = 0; }                         // falling behind: fewer pixels, at once
   }
-  if (intro) { draw(0); wanted = wanted || index(); intro.ready({ form: wakeUp }); if (wanted) wakeUp(); } else renderer.setAnimationLoop(loop);
+  if (intro) { draw(0); wanted = wanted || index(); intro.ready({ form: wakeUp }); if (wanted) wakeUp(); } else { draw(0); renderer.setAnimationLoop(loop); }
   // the graphics chip can drop out: start over once, and if it happens again show the plain page
   addEventListener('pagehide', e => { if (e.persisted) return; $('scene').removeEventListener('webglcontextlost', lost); renderer.setAnimationLoop(null);  renderer.dispose(); renderer.forceContextLoss(); });      // hand the graphics memory back at once, or reloads pile up
   window.journey = { skip: () => { if (asleep) { asleep = false; dawn = 1; intro.close(); renderer.setAnimationLoop(loop); } }, bench, draw, freeze: () => renderer.setAnimationLoop(null), stops, go, man, camera, state: () => ({ at, u, asleep, moving: moving || closing > 0, vel, tier, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };   // read by blender/world/check.py

@@ -47,6 +47,7 @@ input, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12
 /* ── plain page ── */
 html:not(.live) body { max-width: 820px; margin: 0 auto; padding: 0 16px 40px; }
 html:not(.live) section { margin: 18px 0; }
+#why { display: none; } .slow #why { display: block; font-size: 15px; color: var(--ember); }
 #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding: 12px 0; }
 #bar a, #bar button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 #bar .name { font-size: 22px; } #bar nav { display: flex; gap: 24px; } .tools { margin-left: auto; display: flex; gap: 20px; }

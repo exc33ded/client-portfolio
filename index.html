@@ -4,15 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saim Shakeel, Python backend and Android developer</title>
-<meta name="description" content="Walk down the mountain through the work of Saim Shakeel: three projects, skills, how he works, seven links and a way to write to him.">
+<meta name="description" content="Walk down the mountain through the work of Saim Shakeel: three projects, seven links to more work, skills, how he works and a way to write to him.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="journey/journey.css">
 <script>
-  // The 3D journey needs WebGL 2 and motion; everyone else (and ?text) gets the same content as a normal page
+  // The 3D journey needs WebGL 2, motion and a real graphics chip; everyone else (and ?text) gets the same content as a normal page
+  const drawnByProcessor = () => {                             // graphics acceleration is off or missing: the 3D could only crawl. ?3d opens it anyway
+    const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!c) return true;
+    const e = c.getExtension('WEBGL_debug_renderer_info'), chip = e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; c.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|Basic Render|llvmpipe|software/i.test(chip);
+  };
   if (window.WebGL2RenderingContext && !/[?&]text\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-  {
+    if (!/[?&]3d\b/.test(location.search) && drawnByProcessor()) document.documentElement.classList.add('slow');
+    else {
     document.documentElement.classList.add('live');
     for (const f of ['height.bin', 'trees.bin', 'rocks.bin', 'ices.bin', 'grass.bin', 'world.json', 'models.glb']) {       // ask for the world now, not after the scripts
       const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'journey/data/' + f; document.head.append(l);
@@ -56,6 +62,7 @@
   <p id="cue">Getting the mountain ready</p>
 </div>
 
+<p id="why">This is the simple version, because your browser is not using the graphics card. For the 3D mountain, turn on graphics acceleration in the browser's settings and restart it, or <a href="?3d">open it anyway</a> (it will be slow).</p>
 <main id="content">
   <section id="hello" data-trail="Start here">
     <h1>Saim Shakeel</h1>
@@ -70,9 +77,9 @@
     <h2>On the way down</h2>
     <ul class="ahead">
       <li><a href="#ecommerce">Three projects</a></li>
+      <li><a href="#links">Seven links</a></li>
       <li><a href="#skills">Ten skills</a></li>
       <li><a href="#process">How I work</a></li>
-      <li><a href="#links">Seven links</a></li>
       <li><a href="#about">About me</a></li>
       <li><a href="#contact">Write to me</a></li>
     </ul>
@@ -105,6 +112,20 @@
     <p class="soon">Project link coming soon</p>
   </section>
 
+  <section id="links" data-trail="More work">
+    <h2>More work</h2>
+    <p>Machine learning labs, live deployments and published documentation.</p>
+    <ul class="links">
+      <li><a href="https://colab.research.google.com/drive/1I4OftnWvh8kix3Jxvd7Y7GWWhY6c3hJp#scrollTo=SRTdJyGlak0y" target="_blank" rel="noopener noreferrer">Deep Learning Project <span>AI research, Colab</span></a></li>
+      <li><a href="https://prediction-analysis-bice.vercel.app/" target="_blank" rel="noopener noreferrer">Prediction Analysis <span>Analytics</span></a></li>
+      <li><a href="https://smart-content-generator.streamlit.app/" target="_blank" rel="noopener noreferrer">Smart Content Generator <span>Generator</span></a></li>
+      <li><a href="https://jobnagri.com/" target="_blank" rel="noopener noreferrer">JobNagri Platform <span>Job portal</span></a></li>
+      <li><a href="https://genzigs.com/" target="_blank" rel="noopener noreferrer">GenZigs <span>Portal</span></a></li>
+      <li><a href="https://tasbih.world/" target="_blank" rel="noopener noreferrer">Tasbih World <span>Utility</span></a></li>
+      <li class="apart"><a href="https://sites.google.com/view/privacy-policy-daylio/home" target="_blank" rel="noopener noreferrer">Daylio Privacy Policy <span>App document</span></a></li>
+    </ul>
+  </section>
+
   <section id="skills" class="ice" data-trail="Skills">
     <h2>Skills</h2>
     <div class="bands">
@@ -125,20 +146,6 @@
       <li><h3>Monolithic Assembly</h3><p>Developing robust Python backend services, asynchronous worker threads, reactive Kotlin Compose layers, and Room DB caches.</p></li>
       <li><h3>Stress Verification</h3><p>Rigorous load testing, memory profiling, benchmark profiling, containerized deployment, and continuous integration.</p></li>
     </ol>
-  </section>
-
-  <section id="links" data-trail="More work">
-    <h2>More work</h2>
-    <p>Machine learning labs, live deployments and published documentation.</p>
-    <ul class="links">
-      <li><a href="https://colab.research.google.com/drive/1I4OftnWvh8kix3Jxvd7Y7GWWhY6c3hJp#scrollTo=SRTdJyGlak0y" target="_blank" rel="noopener noreferrer">Deep Learning Project <span>AI research, Colab</span></a></li>
-      <li><a href="https://prediction-analysis-bice.vercel.app/" target="_blank" rel="noopener noreferrer">Prediction Analysis <span>Analytics</span></a></li>
-      <li><a href="https://smart-content-generator.streamlit.app/" target="_blank" rel="noopener noreferrer">Smart Content Generator <span>Generator</span></a></li>
-      <li><a href="https://jobnagri.com/" target="_blank" rel="noopener noreferrer">JobNagri Platform <span>Job portal</span></a></li>
-      <li><a href="https://genzigs.com/" target="_blank" rel="noopener noreferrer">GenZigs <span>Portal</span></a></li>
-      <li><a href="https://tasbih.world/" target="_blank" rel="noopener noreferrer">Tasbih World <span>Utility</span></a></li>
-      <li class="apart"><a href="https://sites.google.com/view/privacy-policy-daylio/home" target="_blank" rel="noopener noreferrer">Daylio Privacy Policy <span>App document</span></a></li>
-    </ul>
   </section>
 
   <section id="about" data-trail="About">
