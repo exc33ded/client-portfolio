@@ -35,12 +35,17 @@ a { color:inherit; }
 .tag.l { left:var(--pad); } .tag.r { right:var(--pad); }
 .opening { position:absolute; left:var(--pad); right:var(--pad); bottom:clamp(1.5rem,5vh,3.5rem); z-index:3; pointer-events:none; }
 .opening h1 { max-width:min(34vw,7.2em); font-size:clamp(2.6rem,5.2vw,5.6rem); }
+.opening .go { margin-top:1.2rem; pointer-events:auto; }
 .opening p { max-width:min(34vw,30rem); margin-top:.8rem; color:var(--snow); font-size:1.08rem; }
 
 .phase { padding:clamp(4rem,11vh,8rem) var(--pad) 0; display:grid; gap:1.6rem; }
 .phase header { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1rem 4rem; align-items:end; }
 .phase h2 span { display:block; color:var(--dawn); font-weight:500; font-size:.42em; margin-bottom:.5rem; }
 .frame { position:relative; border-radius:10px; overflow:hidden; background:var(--ridge); }
+.play { position:absolute; right:.9rem; bottom:12%; width:2.75rem; height:2.75rem; display:grid; place-items:center; border:0; border-radius:50%; background:#0d1320cc; color:var(--snow); cursor:pointer; transition:background .2s; }
+.play:hover { background:var(--dawn); color:var(--night); }
+.play::before { content:''; width:.85rem; height:1rem; background:currentColor; clip-path:polygon(12% 0,100% 50%,12% 100%); }
+.play.on::before { clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%); }
 .go { justify-self:start; display:inline-block; padding:.9rem 1.5rem; border-radius:99px; background:var(--snow); color:var(--night); font-weight:500; text-decoration:none; transition:background .2s; }
 .go:hover { background:var(--dawn); }
 
@@ -48,7 +53,7 @@ a { color:inherit; }
 .around { padding:clamp(4rem,11vh,8rem) var(--pad) 0; display:grid; gap:1.6rem; }
 .strip { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; }
 .strip img { border-radius:10px; }
-dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:1.4rem 2.5rem; padding-top:1rem; }
+dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(13rem,28%),1fr)); gap:1.4rem 2.5rem; padding-top:1rem; }
 dt { font:700 clamp(1.9rem,3.4vw,2.8rem)/1.1 Oswald,sans-serif; } dd { margin:.3rem 0 0; color:var(--haze); }
 footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; background:var(--ridge); display:flex; flex-wrap:wrap; gap:.6rem 2.5rem; justify-content:space-between; }
 
@@ -75,6 +80,7 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
     <div class="opening">
       <h1>One portfolio, three phases</h1>
       <p>A developer's site that started as a technical page and moved into a mountain world, modelled and rendered in Blender. Drag across the picture.</p>
+      <a class="go" href="phase-3/">Open the new version</a>
     </div>
   </section>
 
@@ -92,7 +98,7 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
       <h2><span>Phase 2: the first step</span>The mountain opens it</h2>
       <p>The sun comes up behind him. You look around him through 270 degrees, then fly at the summit, which turns into a contour map and breaks into the pixels that build the page.</p>
     </header>
-    <a class="frame" href="phase-2/" tabindex="-1" aria-hidden="true"><video id="clip" muted loop playsinline preload="none" poster="media/final.webp"></video></a>
+    <div class="frame"><a href="phase-2/" tabindex="-1" aria-hidden="true"><video data-src="media/phase-2.mp4" muted loop playsinline preload="none" poster="media/final.webp"></video></a><button class="play" type="button" aria-label="Play the phase 2 clip"></button></div>
     <a class="go" href="phase-2/">Open phase 2</a>
   </section>
 
@@ -101,7 +107,12 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
       <h2><span>Phase 3: the new version</span>The mountain becomes it</h2>
       <p>The portfolio never leaves the mountain. After the sunrise he skis down one long slope, and every scroll brings him to the next board: projects, more work, skills, how he works, about, and a camp at dusk where you can write to him.</p>
     </header>
-    <a class="frame" href="phase-3/" tabindex="-1" aria-hidden="true"><img src="media/phase-3.webp" alt="" loading="lazy"></a>
+    <div class="frame"><a href="phase-3/" tabindex="-1" aria-hidden="true"><video data-src="media/phase-3.mp4" muted loop playsinline preload="none" poster="media/phase-3.webp"></video></a><button class="play" type="button" aria-label="Play the phase 3 clip"></button></div>
+    <div class="strip">
+      <img src="media/run-1.webp" alt="He stands on skis beside a wooden board with a project on it, high on the slope" loading="lazy">
+      <img src="media/run-2.webp" alt="Further down, a board about how he works stands above a frozen lake" loading="lazy">
+      <img src="media/run-3.webp" alt="The last stop at dusk: a lit tent, a camp fire and a board with a message form" loading="lazy">
+    </div>
     <a class="go" href="phase-3/">Open phase 3</a>
   </section>
 
@@ -116,6 +127,8 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
       <div><dt>445</dt><dd>rendered frames in the finished sequence</dd></div>
       <div><dt>45,000</dt><dd>trees on slopes shaped by simulated water erosion</dd></div>
       <div><dt>270°</dt><dd>look-around, moved by real distances from the scene</dd></div>
+      <div><dt>222 m</dt><dd>of open slope, drawn live in the browser from the ridge to the camp</dd></div>
+      <div><dt>9</dt><dd>boards on the way down, one scroll apart</dd></div>
       <div><dt>4 GB</dt><dd>graphics card that rendered all of it</dd></div>
     </dl>
   </section>
@@ -124,11 +137,16 @@ footer { margin-top:clamp(4rem,12vh,8rem); padding:2.2rem var(--pad) 2.8rem; bac
 <script>
   const box = document.getElementById('compare');
   box.querySelector('input').addEventListener('input', e => box.style.setProperty('--x', e.target.value + '%'));
-  // the clip loads and plays only while it is on screen
-  const clip = document.getElementById('clip');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { if (!clip.src) clip.src = 'media/phase-2.mp4'; clip.play().catch(() => {}); } else clip.pause();
-  }, { threshold: 0.25 }).observe(clip);
+  // each clip loads and plays only while it is on screen, and stays paused once the visitor pauses it
+  for (const clip of document.querySelectorAll('video')) {
+    const button = clip.closest('.frame').querySelector('.play'), name = button.getAttribute('aria-label').replace('Play ', '');
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = () => { if (!clip.src) clip.src = clip.dataset.src; clip.play().catch(() => {}); };
+    const show = () => { button.classList.toggle('on', !clip.paused); button.setAttribute('aria-label', (clip.paused ? 'Play ' : 'Pause ') + name); };
+    clip.addEventListener('play', show); clip.addEventListener('pause', show);
+    button.addEventListener('click', () => { wanted = clip.paused; wanted ? play() : clip.pause(); });
+    new IntersectionObserver(([e]) => { e.isIntersecting && wanted ? play() : clip.pause(); }, { threshold: 0.25 }).observe(clip);
+  }
 </script>
 </body>
 </html>
