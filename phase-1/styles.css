@@ -1,0 +1,2024 @@
+/* ═══════════════════════════════════════════════════════════════
+   SOVIET ARCHITECTURAL PORTFOLIO — styles.css
+   Saim Shakeel | Python Backend & Android Architect
+
+   Design System: Soviet Modernism, Constructivism & Brutalism
+   Palette:
+   - #7A828A (Slate Grey)
+   - #A3AAAE (Cloudy Grey)
+   - #C2C7C5 (Dusty Concrete)
+   - #9C8E85 (Muted Khaki)
+   - #8A6552 (Faded Terracotta)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Design Tokens & Variables ── */
+:root {
+  /* Exact User-Supplied Palette */
+  --slate-grey:       #7A828A;
+  --cloudy-grey:      #A3AAAE;
+  --dusty-concrete:   #C2C7C5;
+  --muted-khaki:      #9C8E85;
+  --faded-terracotta: #8A6552;
+
+  /* Architectural Concrete Tonal Scale */
+  --bg-void:          #131518;  /* Deep dark concrete & asphalt */
+  --bg-monolith:      #1a1d21;  /* Foundation slab */
+  --bg-panel:         #21252b;  /* Precast structural concrete */
+  --bg-panel-lifted:  #292f36;  /* Elevated plinth */
+  --bg-panel-hover:   #303740;  /* Formwork highlight */
+
+  /* Structural Joints, Borders & Formwork Seams */
+  --rim:              rgba(122, 130, 138, 0.35); /* Slate grey joint */
+  --rim-light:        rgba(163, 170, 174, 0.25); /* Cloudy grey line */
+  --rim-strong:       rgba(194, 199, 197, 0.55); /* Dusty concrete seam */
+  --rim-terracotta:   rgba(138, 101, 82, 0.65);  /* Terracotta stress border */
+
+  /* Typography Colors */
+  --tx-monolith:      #edf0ef;  /* Crisp stark concrete highlight */
+  --tx-concrete:      #C2C7C5;  /* Dusty Concrete - primary readable copy */
+  --tx-mid:           #A3AAAE;  /* Cloudy Grey - secondary copy */
+  --tx-khaki:         #9C8E85;  /* Muted Khaki - technical specs */
+  --tx-slate:         #7A828A;  /* Slate Grey - blueprint annotations */
+
+  /* Terracotta Accents */
+  --terracotta-glow:  rgba(138, 101, 82, 0.35);
+  --terracotta-dim:   rgba(138, 101, 82, 0.15);
+
+  /* Easing & Physics */
+  --ease-brutal:      cubic-bezier(0.2, 0, 0, 1);
+  --ease-out:         cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --nav-h:            74px;
+  --max-w:            1180px;
+  --corner-cut:       14px;
+}
+
+/* ── Universal Reset & Base ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--bg-void);
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-void);
+  color: var(--tx-concrete);
+  line-height: 1.65;
+  overflow-x: hidden;
+  cursor: none; /* Custom architectural reticle handles cursor */
+  position: relative;
+}
+
+/* ── Tactile Concrete Texture & Grain Overlay ── */
+.concrete-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 990;
+  opacity: 0.085;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.9 0 0 0 0 0.9 0 0 0 0 0.9 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
+/* Concrete formwork blueprint & board-marked lift pattern overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    /* Board-marked concrete horizontal lift lines */
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(122, 130, 138, 0.04) 39px, rgba(122, 130, 138, 0.04) 40px),
+    /* Vertical construction joints */
+    repeating-linear-gradient(90deg, transparent, transparent 159px, rgba(122, 130, 138, 0.03) 159px, rgba(122, 130, 138, 0.03) 160px),
+    /* Drafting coordinate grid */
+    linear-gradient(to right, rgba(122, 130, 138, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(122, 130, 138, 0.03) 1px, transparent 1px);
+  background-size: 100% 40px, 160px 100%, 80px 80px, 80px 80px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body.no-scroll { overflow: hidden; }
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+
+strong {
+  color: var(--tx-monolith);
+  font-weight: 600;
+}
+
+em {
+  font-style: normal;
+  color: var(--faded-terracotta);
+  border-bottom: 2px solid var(--faded-terracotta);
+  padding-bottom: 2px;
+}
+
+::selection {
+  background: var(--faded-terracotta);
+  color: var(--tx-monolith);
+}
+
+/* ── Monumental Typography Hierarchy ── */
+.mono {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-khaki);
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--tx-monolith);
+}
+
+h1 {
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  letter-spacing: 0.02em;
+}
+
+h2 {
+  font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+  position: relative;
+  display: inline-block;
+}
+
+h3 {
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  letter-spacing: 0.03em;
+}
+
+h4 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--tx-monolith);
+  letter-spacing: 0.03em;
+}
+
+p {
+  color: var(--tx-concrete);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* ── Architectural Drafting Background Canvas ── */
+#universe {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #1e2228 0%, var(--bg-void) 85%);
+}
+
+/* ── Drafting Progress Bar ── */
+#progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: var(--faded-terracotta);
+  z-index: 9999;
+  pointer-events: none;
+  box-shadow: 0 0 10px var(--terracotta-glow);
+  transition: width 0.06s linear;
+}
+
+/* ── Megalithic Elevation Ruler (Brutalist Megalophobia) ── */
+.megalith-elevation-ruler {
+  position: fixed;
+  left: 1.2rem;
+  top: 5.8rem;
+  bottom: 2.2rem;
+  width: 76px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  user-select: none;
+  border-right: 1px solid rgba(122, 130, 138, 0.22);
+  padding-right: 8px;
+}
+
+.ruler-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--tx-slate);
+}
+
+.ruler-indicator-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faded-terracotta);
+  box-shadow: 0 0 6px var(--faded-terracotta);
+  margin-bottom: 2px;
+}
+
+.ruler-title {
+  font-size: 0.56rem;
+  color: var(--tx-slate);
+}
+
+.ruler-live-val {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tx-monolith);
+  letter-spacing: 0.08em;
+}
+
+.ruler-track {
+  position: relative;
+  flex: 1;
+  margin: 0.8rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ruler-needle {
+  position: absolute;
+  right: -9px;
+  top: 6%;
+  width: 14px;
+  height: 2px;
+  background: var(--faded-terracotta);
+  box-shadow: 0 0 6px var(--faded-terracotta);
+  transition: top 0.1s linear;
+}
+
+.ruler-needle::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -3px;
+  border-right: 4px solid var(--faded-terracotta);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.ruler-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ruler-tick {
+  width: 7px;
+  height: 1px;
+  background: rgba(122, 130, 138, 0.4);
+}
+
+.ruler-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: var(--tx-slate);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.ruler-footer {
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  color: var(--tx-slate);
+}
+
+/* ── Authentic Concrete Formwork Tie-Holes ── */
+.tie-hole {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #14171a;
+  border: 1px solid rgba(122, 130, 138, 0.45);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(163, 170, 174, 0.12);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tie-hole::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: var(--slate-grey);
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.8);
+}
+
+.th-tl { top: 10px; left: 10px; }
+.th-tr { top: 10px; right: 10px; }
+.th-bl { bottom: 10px; left: 10px; }
+.th-br { bottom: 10px; right: 10px; }
+
+/* ── Architectural Drafting Reticle Cursor ── */
+#cursor-outer {
+  position: fixed;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--cloudy-grey);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), border-color 0.2s, opacity 0.3s;
+  background: rgba(122, 130, 138, 0.05);
+}
+
+/* Drafting ticks on outer reticle */
+.reticle-tick {
+  position: absolute;
+  background: var(--faded-terracotta);
+}
+.rt-top    { top: -4px; left: 50%; transform: translateX(-50%); width: 1px; height: 4px; }
+.rt-bottom { bottom: -4px; left: 50%; transform: translateX(-50%); width: 1px; height: 4px; }
+.rt-left   { left: -4px; top: 50%; transform: translateY(-50%); width: 4px; height: 1px; }
+.rt-right  { right: -4px; top: 50%; transform: translateY(-50%); width: 4px; height: 1px; }
+
+#cursor-inner {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: var(--faded-terracotta);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px var(--faded-terracotta);
+}
+
+#cursor-outer.hovering {
+  width: 46px;
+  height: 46px;
+  border-color: var(--faded-terracotta);
+  background: rgba(138, 101, 82, 0.12);
+}
+
+body:not(:hover) #cursor-outer,
+body:not(:hover) #cursor-inner {
+  opacity: 0;
+}
+
+/* ── NAV — Industrial Monolithic Header ── */
+#nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 0 2rem;
+  background: rgba(19, 21, 24, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rim);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+#nav.scrolled {
+  background: rgba(22, 25, 29, 0.96);
+  border-bottom: 1px solid var(--slate-grey);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.nav-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tx-monolith);
+}
+
+.logo-box {
+  background: var(--faded-terracotta);
+  color: var(--tx-monolith);
+  padding: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.logo-rest {
+  color: var(--tx-monolith);
+}
+
+.logo-code {
+  font-size: 0.6rem;
+  color: var(--tx-slate);
+  border-left: 1px solid var(--rim);
+  padding-left: 0.6rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-links a {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tx-mid);
+  position: relative;
+  padding: 0.4rem 0.2rem;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-idx {
+  color: var(--tx-slate);
+  font-size: 0.65rem;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--faded-terracotta);
+  transition: width 0.25s var(--ease-brutal);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--tx-monolith);
+}
+
+.nav-links a:hover .nav-idx,
+.nav-links a.active .nav-idx {
+  color: var(--faded-terracotta);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--bg-panel);
+  border: 1px solid var(--slate-grey);
+  padding: 8px;
+  cursor: pointer;
+  z-index: 1100;
+}
+
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--dusty-concrete);
+  transition: transform 0.3s var(--ease-brutal), opacity 0.3s;
+}
+
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ── Section Structure ── */
+.s-hero, .s-work, .s-links, .s-about, .s-contact {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Brutalist Megalophobia Looming Watermarks ── */
+.megalith-bg-watermark {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(6.5rem, 18.5vw, 21rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.75;
+  color: rgba(122, 130, 138, 0.04);
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  white-space: nowrap;
+  width: 100%;
+  text-align: center;
+  overflow: hidden;
+  text-shadow: 0 0 50px rgba(0, 0, 0, 0.4);
+}
+
+.section-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 7.5rem 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.region-tag {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--tx-slate);
+  pointer-events: none;
+  user-select: none;
+  background: var(--bg-monolith);
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--rim);
+  z-index: 2;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 4.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.section-header .eyebrow {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--tx-khaki);
+  letter-spacing: 0.18em;
+}
+
+.section-header h2 {
+  margin-bottom: 1rem;
+}
+
+.section-header p {
+  font-size: 1.05rem;
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--tx-mid);
+}
+
+.megalith-section-dimension {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--faded-terracotta);
+  background: rgba(26, 29, 33, 0.75);
+  padding: 0.25rem 0.8rem;
+  border: 1px dashed rgba(138, 101, 82, 0.45);
+}
+
+/* ── Scroll Reveal System ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── HERO SECTION ── */
+.s-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: var(--nav-h);
+  border-bottom: 1px solid var(--rim);
+}
+
+.hero-grid {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 3rem 2rem 2.5rem;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--bg-monolith);
+  border: 1px solid var(--rim);
+  padding: 0.35rem 0.9rem;
+  width: fit-content;
+}
+
+.terracotta-beacon {
+  width: 7px;
+  height: 7px;
+  background: var(--faded-terracotta);
+  box-shadow: 0 0 8px var(--faded-terracotta);
+  animation: beacon-pulse 2.2s infinite ease-in-out;
+  flex-shrink: 0;
+}
+
+@keyframes beacon-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.9); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+.eyebrow-code {
+  font-size: 0.62rem;
+  color: var(--tx-concrete);
+}
+
+.hero-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.hero-heading .line {
+  display: block;
+}
+
+.arch-title-top {
+  color: var(--cloudy-grey);
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+.terracotta-text {
+  color: var(--tx-monolith);
+  background: linear-gradient(90deg, var(--tx-monolith) 0%, var(--dusty-concrete) 60%, var(--muted-khaki) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(122, 130, 138, 0.2);
+}
+
+.arch-title-bot {
+  color: var(--faded-terracotta);
+}
+
+.hero-sub {
+  font-size: 1.08rem;
+  max-width: 520px;
+  color: var(--tx-concrete);
+  border-left: 2px solid var(--slate-grey);
+  padding-left: 1.2rem;
+}
+
+/* Megalithic Scale Telemetry */
+.megalith-scale-telemetry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.95rem;
+  background: rgba(26, 29, 33, 0.85);
+  border: 1px solid var(--rim);
+  border-left: 3px solid var(--faded-terracotta);
+  font-size: 0.64rem;
+  color: var(--tx-mid);
+  letter-spacing: 0.14em;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.04), 3px 3px 0 #0d0f11;
+  width: fit-content;
+}
+
+.mst-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--faded-terracotta);
+  box-shadow: 0 0 5px var(--faded-terracotta);
+  margin-right: 5px;
+}
+
+.mst-sep {
+  color: var(--slate-grey);
+  opacity: 0.5;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+/* ── Brutalist Buttons ── */
+.btn-brutalist {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.8rem;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  position: relative;
+  cursor: none;
+  transition: transform 0.2s var(--ease-brutal), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary-arch {
+  background: var(--faded-terracotta);
+  /* Concrete grip hatching */
+  background-image: 
+    repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(0, 0, 0, 0.1) 6px, rgba(0, 0, 0, 0.1) 7px);
+  color: var(--tx-monolith);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 3px 3px 0 #0d0f11;
+}
+
+.btn-primary-arch:hover {
+  transform: translate(-2px, -2px);
+  background-color: #9d745e;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), 5px 5px 0 #0d0f11, 0 0 20px var(--terracotta-glow);
+}
+
+.btn-secondary-arch {
+  background: var(--bg-panel);
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(122, 130, 138, 0.03) 15px, rgba(122, 130, 138, 0.03) 16px);
+  color: var(--tx-concrete);
+  border: 1px solid var(--slate-grey);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), 3px 3px 0 #0d0f11;
+}
+
+.btn-secondary-arch:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--cloudy-grey);
+  color: var(--tx-monolith);
+  background-color: var(--bg-panel-lifted);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.1), 5px 5px 0 #0d0f11;
+}
+
+/* Monolithic Structural Stats */
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin-top: 0.8rem;
+  padding: 1.2rem 1.6rem;
+  background: var(--bg-monolith);
+  /* Board-formed concrete lift lines */
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(122, 130, 138, 0.04) 19px, rgba(122, 130, 138, 0.04) 20px);
+  border: 1px solid var(--rim);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.05), inset -1px -1px 0 rgba(0, 0, 0, 0.4), 4px 4px 0 #0d0f11;
+  width: fit-content;
+}
+
+.stat-plinth {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.stat-n {
+  font-family: 'Oswald', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--tx-monolith);
+  line-height: 1;
+}
+
+.stat-foot-spec {
+  font-size: 0.54rem;
+  color: var(--faded-terracotta);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+
+.stat-l {
+  font-size: 0.65rem;
+  color: var(--tx-slate);
+}
+
+.stat-div {
+  width: 1px;
+  height: 38px;
+  background: var(--rim);
+}
+
+/* ── Hero Right — Constructivist Monument Plinth ── */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.monument-system {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer geometric brackets */
+.bracket-frame {
+  position: absolute;
+  pointer-events: none;
+}
+
+.bf1 {
+  width: 310px;
+  height: 310px;
+  border: 1px dashed var(--slate-grey);
+}
+
+.bf2 {
+  width: 280px;
+  height: 280px;
+  border: 1px solid var(--rim);
+  transform: rotate(45deg);
+}
+
+/* Rotating caliper rings */
+.caliper-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cr1 {
+  width: 290px;
+  height: 290px;
+  border: 1px solid var(--cloudy-grey);
+  border-style: solid none dashed none;
+  animation: caliper-spin 35s linear infinite;
+  opacity: 0.45;
+}
+
+.cr2 {
+  width: 250px;
+  height: 250px;
+  border: 1px solid var(--faded-terracotta);
+  border-style: dotted none solid none;
+  animation: caliper-spin 22s linear infinite reverse;
+  opacity: 0.6;
+}
+
+@keyframes caliper-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Architectural crosshairs */
+.crosshair {
+  position: absolute;
+  background: var(--rim);
+  pointer-events: none;
+}
+.ch-h { width: 100%; height: 1px; }
+.ch-v { height: 100%; width: 1px; }
+
+.corner-pin {
+  position: absolute;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--faded-terracotta);
+  pointer-events: none;
+}
+.cp-tl { top: 0; left: 0; }
+.cp-tr { top: 0; right: 0; }
+.cp-bl { bottom: 0; left: 0; }
+.cp-br { bottom: 0; right: 0; }
+
+/* Megalophobic Monument Height Caliper Guide */
+.monument-height-guide {
+  position: absolute;
+  right: -36px;
+  top: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.55rem;
+  color: var(--tx-slate);
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+
+.mh-line {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--faded-terracotta), var(--slate-grey), var(--faded-terracotta));
+  margin: 4px 0;
+}
+
+.mh-human {
+  font-size: 0.5rem;
+  color: var(--faded-terracotta);
+  background: var(--bg-monolith);
+  padding: 1px 3px;
+  border: 1px solid var(--rim);
+}
+
+/* Photo Plinth */
+.monument-photo-wrap {
+  position: relative;
+  z-index: 5;
+  width: 190px;
+  height: 190px;
+  background: var(--bg-panel);
+  border: 2px solid var(--slate-grey);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.1), 0 0 35px rgba(0, 0, 0, 0.8), 4px 4px 0 #0d0f11;
+  overflow: hidden;
+}
+
+.monument-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) brightness(0.95) grayscale(20%);
+  transition: filter 0.4s ease;
+}
+
+.monument-photo-wrap:hover .monument-photo {
+  filter: contrast(1.15) brightness(1) grayscale(0%);
+}
+
+.monument-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(138, 101, 82, 0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.monument-formwork-seam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(122, 130, 138, 0.35);
+  pointer-events: none;
+}
+
+/* Status Plaque */
+.status-plaque {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1.2rem;
+  background: var(--bg-monolith);
+  border: 1px solid var(--slate-grey);
+  box-shadow: 2px 2px 0 #0d0f11;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  background: var(--faded-terracotta);
+  box-shadow: 0 0 8px var(--faded-terracotta);
+}
+
+.plaque-text {
+  font-size: 0.68rem;
+  color: var(--dusty-concrete);
+  letter-spacing: 0.12em;
+}
+
+/* Scroll Hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scroll-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.axis-arrow {
+  color: var(--faded-terracotta);
+  font-size: 0.9rem;
+  animation: arrow-bounce 2s infinite ease-in-out;
+}
+
+@keyframes arrow-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(5px); }
+}
+
+.scroll-line {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(to bottom, var(--faded-terracotta), transparent);
+}
+
+.scroll-txt {
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  color: var(--tx-slate);
+}
+
+/* ── WORK SECTION ── */
+.s-work {
+  background: linear-gradient(180deg, var(--bg-void) 0%, var(--bg-monolith) 50%, var(--bg-void) 100%);
+  border-bottom: 1px solid var(--rim);
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 2.2rem;
+}
+
+/* Brutalist Precast Project Card */
+.project-card {
+  position: relative;
+  background: var(--bg-panel);
+  /* Board-formed precast concrete lines & texture */
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(122, 130, 138, 0.035) 27px, rgba(122, 130, 138, 0.035) 28px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 50%, rgba(0, 0, 0, 0.25) 100%);
+  border: 1px solid var(--slate-grey);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s var(--ease-brutal), border-color 0.3s, box-shadow 0.3s;
+  cursor: none;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow: inset 1px 1px 0 rgba(237, 240, 239, 0.07), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 5px 5px 0 #0a0c0e;
+}
+
+.project-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--dusty-concrete);
+  box-shadow: inset 1px 1px 0 rgba(237, 240, 239, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.7), 0 18px 45px rgba(0, 0, 0, 0.7), 6px 6px 0 var(--faded-terracotta);
+}
+
+.project-card.featured {
+  grid-column: span 2;
+}
+
+.project-card.featured .card-inner {
+  flex-direction: row;
+}
+
+.project-card.featured .card-visual {
+  flex: 1.1;
+  min-height: 290px;
+}
+
+.project-card.featured .card-body {
+  flex: 1;
+}
+
+.card-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+/* Card Visual & Canvas Container */
+.card-visual {
+  position: relative;
+  min-height: 220px;
+  background: #101215;
+  border-bottom: 1px solid var(--rim);
+  overflow: hidden;
+}
+
+.card-canvas-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.body-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.card-spec-tag {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 1rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: var(--dusty-concrete);
+  background: rgba(19, 21, 24, 0.88);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--rim);
+}
+
+.card-altitude-callout {
+  position: absolute;
+  top: 0.8rem;
+  left: 1rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--tx-mid);
+  background: rgba(19, 21, 24, 0.85);
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--rim);
+}
+
+.card-corner-stamp {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--faded-terracotta);
+  border: 1px solid var(--faded-terracotta);
+  padding: 0.15rem 0.5rem;
+  background: rgba(19, 21, 24, 0.85);
+}
+
+.card-body {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  flex: 1;
+  background: var(--bg-panel);
+}
+
+.project-cat {
+  font-size: 0.64rem;
+  color: var(--tx-khaki);
+  letter-spacing: 0.16em;
+}
+
+.card-body h3 {
+  font-size: 1.4rem;
+  color: var(--tx-monolith);
+  transition: color 0.2s;
+}
+
+.project-card:hover .card-body h3 {
+  color: var(--faded-terracotta);
+}
+
+.card-body p {
+  font-size: 0.95rem;
+  color: var(--tx-concrete);
+  flex: 1;
+  line-height: 1.7;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.tag {
+  padding: 0.25rem 0.75rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  background: var(--bg-monolith);
+  border: 1px solid var(--slate-grey);
+  color: var(--dusty-concrete);
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: var(--dusty-concrete);
+  cursor: none;
+  margin-top: 0.4rem;
+  transition: color 0.2s, gap 0.2s;
+  width: fit-content;
+}
+
+.card-link:hover {
+  color: var(--faded-terracotta);
+  gap: 0.8rem;
+}
+
+.arr {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.card-link:hover .arr {
+  transform: translateX(4px);
+}
+
+/* Subtle corner border accent */
+.card-border-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--faded-terracotta);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-brutal);
+}
+
+.project-card:hover .card-border-glow {
+  transform: scaleX(1);
+}
+
+/* ── LINKS SECTION ── */
+.s-links {
+  background: var(--bg-void);
+  border-bottom: 1px solid var(--rim);
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.8rem;
+}
+
+/* Architectural Dossier Card */
+.link-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.8rem;
+  background: var(--bg-panel);
+  /* Board-marked concrete & precast texture */
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(122, 130, 138, 0.025) 23px, rgba(122, 130, 138, 0.025) 24px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 60%, rgba(0, 0, 0, 0.2) 100%);
+  border: 1px solid var(--rim);
+  transition: transform 0.25s var(--ease-brutal), border-color 0.25s, box-shadow 0.25s;
+  cursor: none;
+  box-shadow: inset 1px 1px 0 rgba(237, 240, 239, 0.05), inset -1px -1px 0 rgba(0, 0, 0, 0.5), 3px 3px 0 #0d0f11;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+.link-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(138, 101, 82, 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.link-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--slate-grey);
+  box-shadow: inset 1px 1px 0 rgba(237, 240, 239, 0.1), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 0 12px 30px rgba(0, 0, 0, 0.55), 4px 4px 0 var(--faded-terracotta);
+}
+
+.link-card:hover::before {
+  opacity: 1;
+}
+
+.lc-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lc-code {
+  font-size: 0.62rem;
+  color: var(--tx-khaki);
+}
+
+.lc-stamp {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--tx-monolith);
+  background: var(--faded-terracotta);
+  padding: 0.1rem 0.45rem;
+}
+
+.link-card h4 {
+  font-size: 1.15rem;
+  color: var(--tx-monolith);
+}
+
+.lc-url {
+  font-size: 0.72rem;
+  color: var(--tx-slate);
+  transition: color 0.2s;
+}
+
+.link-card:hover .lc-url {
+  color: var(--dusty-concrete);
+}
+
+.lc-arrow {
+  position: absolute;
+  bottom: 1.6rem;
+  right: 1.6rem;
+  font-size: 1.1rem;
+  color: var(--tx-slate);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.link-card:hover .lc-arrow {
+  color: var(--faded-terracotta);
+  transform: translate(3px, -3px);
+}
+
+/* ── ABOUT SECTION ── */
+.s-about {
+  background: linear-gradient(180deg, var(--bg-void) 0%, var(--bg-monolith) 100%);
+  border-bottom: 1px solid var(--rim);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 4.5rem;
+  align-items: start;
+}
+
+.dossier-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--rim);
+  margin-bottom: 1.6rem;
+  font-size: 0.65rem;
+  color: var(--tx-khaki);
+}
+
+.dossier-id {
+  color: var(--faded-terracotta);
+  font-weight: 700;
+}
+
+.about-left h3 {
+  margin-bottom: 1.2rem;
+  font-size: 1.7rem;
+}
+
+.about-left p {
+  margin-bottom: 1.2rem;
+}
+
+/* Skills Block / Structural Load Gauges */
+.skills-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  margin-top: 2.5rem;
+}
+
+.sg-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--faded-terracotta);
+  margin-bottom: 1rem;
+  display: block;
+  border-bottom: 1px solid var(--rim);
+  padding-bottom: 0.3rem;
+}
+
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.sk-name {
+  font-size: 0.72rem;
+  color: var(--dusty-concrete);
+  min-width: 140px;
+}
+
+.sk-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-monolith);
+  border: 1px solid var(--slate-grey);
+  position: relative;
+  overflow: visible;
+}
+
+.sk-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--faded-terracotta);
+  transition: width 1.2s var(--ease-brutal);
+  position: relative;
+}
+
+.sk-fill::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 4px;
+  height: 10px;
+  background: var(--tx-monolith);
+  border: 1px solid var(--bg-void);
+  opacity: 0;
+  transition: opacity 0.3s 0.8s;
+}
+
+.sk-fill.active::after {
+  opacity: 1;
+}
+
+.sk-pct {
+  font-size: 0.65rem;
+  color: var(--tx-khaki);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* Construction Protocol / Mission Log */
+.mission-log {
+  background: var(--bg-panel);
+  border: 1px solid var(--slate-grey);
+  padding: 2.5rem;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  box-shadow: 4px 4px 0 #0d0f11;
+}
+
+.ml-header {
+  margin-bottom: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--rim);
+  padding-bottom: 1rem;
+}
+
+.ml-tag {
+  color: var(--faded-terracotta);
+  font-size: 0.68rem;
+}
+
+.ml-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--tx-monolith);
+  letter-spacing: 0.08em;
+}
+
+.ml-steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-step {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0 1.2rem;
+  align-items: start;
+}
+
+.ml-num {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--slate-grey);
+  background: var(--bg-monolith);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--faded-terracotta);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 2px 2px 0 #0d0f11;
+}
+
+.ml-line {
+  width: 2px;
+  flex: 1;
+  min-height: 52px;
+  background: linear-gradient(to bottom, var(--slate-grey), var(--rim));
+  margin: 0 auto;
+  margin-top: 4px;
+  grid-row: 1 / 3;
+  justify-self: center;
+}
+
+.ml-content {
+  padding: 0.3rem 0 2.2rem;
+}
+
+.ml-content h4 {
+  font-size: 1.15rem;
+  margin-bottom: 0.3rem;
+  color: var(--tx-monolith);
+}
+
+.ml-content p {
+  font-size: 0.92rem;
+  color: var(--tx-concrete);
+}
+
+/* ── CONTACT SECTION ── */
+.s-contact {
+  background: var(--bg-void);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5rem;
+  align-items: start;
+}
+
+.dossier-stamp {
+  font-size: 0.65rem;
+  color: var(--faded-terracotta);
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.16em;
+}
+
+.contact-info h3 {
+  margin-bottom: 1.2rem;
+}
+
+.contact-info p {
+  margin-bottom: 2.2rem;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.cd-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+
+.cd-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-monolith);
+  border: 1px solid var(--slate-grey);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--faded-terracotta);
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 #0d0f11;
+}
+
+.cd-label {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: var(--tx-khaki);
+  margin-bottom: 0.25rem;
+}
+
+.cd-val {
+  color: var(--tx-monolith);
+  font-size: 0.95rem;
+}
+
+a.cd-val {
+  transition: color 0.2s;
+  border-bottom: 1px dashed var(--slate-grey);
+}
+
+a.cd-val:hover {
+  color: var(--faded-terracotta);
+  border-bottom-color: var(--faded-terracotta);
+}
+
+.socials {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.social-btn {
+  padding: 0.4rem 1rem;
+  font-size: 0.68rem;
+  border: 1px solid var(--slate-grey);
+  background: var(--bg-panel);
+  color: var(--dusty-concrete);
+  cursor: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+  box-shadow: 2px 2px 0 #0d0f11;
+}
+
+.social-btn:hover {
+  border-color: var(--faded-terracotta);
+  color: var(--tx-monolith);
+  background: var(--bg-panel-lifted);
+  transform: translateY(-2px);
+}
+
+/* Contact Terminal Form */
+.contact-form-wrap {
+  position: relative;
+  background: var(--bg-panel);
+  /* Concrete shuttering board pattern */
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(122, 130, 138, 0.03) 27px, rgba(122, 130, 138, 0.03) 28px);
+  border: 1px solid var(--slate-grey);
+  padding: 2.5rem;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 5px 5px 0 #0d0f11;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.terminal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--rim);
+  margin-bottom: 1.8rem;
+  font-size: 0.68rem;
+}
+
+.tb-title {
+  color: var(--tx-monolith);
+  letter-spacing: 0.14em;
+}
+
+.tb-id {
+  color: var(--faded-terracotta);
+  font-weight: 700;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-field label {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: var(--tx-khaki);
+}
+
+.form-field input,
+.form-field textarea {
+  background: var(--bg-monolith);
+  border: 1px solid var(--slate-grey);
+  padding: 0.9rem 1.1rem;
+  color: var(--tx-monolith);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: vertical;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--tx-slate);
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--faded-terracotta);
+  box-shadow: 0 0 0 1px var(--faded-terracotta), 0 0 15px var(--terracotta-dim);
+}
+
+.btn-send {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.btn-icon {
+  font-size: 1.1rem;
+}
+
+.form-feedback {
+  font-size: 0.78rem;
+  text-align: center;
+  min-height: 1.4rem;
+  letter-spacing: 0.08em;
+}
+
+.form-feedback.success {
+  color: var(--tx-monolith);
+  background: rgba(138, 101, 82, 0.25);
+  border: 1px solid var(--faded-terracotta);
+  padding: 0.4rem;
+}
+
+.form-feedback.error {
+  color: #d97878;
+  border: 1px solid #d97878;
+  padding: 0.4rem;
+}
+
+/* ── FOOTER ── */
+.site-footer {
+  border-top: 1px solid var(--slate-grey);
+  background: #0f1114;
+  padding: 4.5rem 2rem 2.8rem;
+  position: relative;
+}
+
+.footer-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.2fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.footer-brand p {
+  font-size: 0.92rem;
+  color: var(--tx-concrete);
+}
+
+.footer-coords {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--tx-slate);
+  margin-top: 0.4rem;
+}
+
+.footer-col-title {
+  font-size: 0.68rem;
+  color: var(--tx-khaki);
+  letter-spacing: 0.16em;
+  margin-bottom: 0.8rem;
+  display: block;
+}
+
+.footer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-nav a {
+  font-size: 0.78rem;
+  color: var(--dusty-concrete);
+  cursor: none;
+  transition: color 0.2s, padding-left 0.2s;
+  width: fit-content;
+}
+
+.footer-nav a:hover {
+  color: var(--faded-terracotta);
+  padding-left: 0.4rem;
+}
+
+.footer-credit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: right;
+}
+
+.footer-credit p {
+  font-size: 0.72rem;
+  color: var(--tx-slate);
+}
+
+.footer-signal {
+  color: var(--faded-terracotta);
+  font-weight: 700;
+}
+
+.footer-palette {
+  font-size: 0.58rem !important;
+  color: var(--tx-slate);
+  letter-spacing: 0.08em;
+}
+
+/* ── Responsive Architecture ── */
+@media (max-width: 1180px) {
+  .megalith-elevation-ruler {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+  .mission-log {
+    position: static;
+  }
+  .project-card.featured {
+    grid-column: span 1;
+  }
+  .project-card.featured .card-inner {
+    flex-direction: column;
+  }
+  .footer-wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-credit {
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .hamburger {
+    display: flex;
+  }
+  .nav-links {
+    position: fixed;
+    inset: 0;
+    top: var(--nav-h);
+    background: rgba(19, 21, 24, 0.98);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.2rem;
+    transform: translateX(100%);
+    transition: transform 0.4s var(--ease-brutal);
+    z-index: 999;
+  }
+  .nav-links.open {
+    transform: translateX(0);
+  }
+  .nav-links a {
+    font-size: 1.3rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    margin: 0 auto;
+  }
+  .hero-sub {
+    border-left: none;
+    padding-left: 0;
+    margin: 0 auto;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+  .hero-stats {
+    margin: 0 auto;
+  }
+  .hero-right {
+    order: -1;
+  }
+
+  .monument-system {
+    width: 260px;
+    height: 260px;
+  }
+  .bf1 { width: 250px; height: 250px; }
+  .bf2 { width: 220px; height: 220px; }
+  .cr1 { width: 230px; height: 230px; }
+  .cr2 { width: 190px; height: 190px; }
+  .monument-photo-wrap { width: 150px; height: 150px; }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-wrap {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+  .section-wrap {
+    padding: 6rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 2.2rem; }
+  .hero-stats {
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+  .stat-div {
+    display: none;
+  }
+  .btn-brutalist {
+    width: 100%;
+    justify-content: center;
+  }
+  .links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Reduced Motion Accessibility ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ── Concrete Scrollbar ── */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--slate-grey);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--faded-terracotta);
+}

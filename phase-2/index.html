@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saim Shakeel — Python Backend &amp; Android Architect</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="intro.css">
+  <script>
+    // Summit intro is opt-out: no WebGL, reduced motion, a #section link or the back button all go straight to the page
+    if (window.WebGLRenderingContext && window.createImageBitmap && window.ResizeObserver && !location.hash &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        (performance.getEntriesByType('navigation')[0] || {}).type !== 'back_forward')
+      document.documentElement.classList.add('has-intro', 'in-intro');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body class="theme-monolith">
+
+  <!-- ═══════════════════════════ SUMMIT INTRO ══════════════════════════
+       Modelled and rendered in Blender. Runtime: intro.js (removes this node when done) -->
+  <div id="intro" role="region" aria-label="Intro: a figure in a blue jacket watches the sun rise over snowy mountains" data-state="title">
+    <video id="introRise" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <video id="introFly" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <canvas id="introCanvas" aria-hidden="true"></canvas>
+    <p id="introTitle"><span class="it-lead">A world to</span> <span class="it-word">Explore</span></p>
+    <p id="introCue" class="mono"><span>Scroll</span><i aria-hidden="true"></i></p>
+    <p id="introHint" class="mono">Move the mouse to look around  ·  Keep scrolling to enter</p>
+    <p id="introApex" class="mono" aria-hidden="true">+1480M // APEX</p>
+    <p id="introNote" class="mono">Modelled &amp; rendered in Blender</p>
+    <button id="introSkip" class="mono" type="button">Skip intro</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TACTILE CONCRETE TEXTURE & GRAIN OVERLAY
+  ════════════════════════════════════════════════════ -->
+  <div class="concrete-grain-overlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       ARCHITECTURAL DRAFTING CANVAS (monolithic megaliths, wireframes, concrete dust)
+  ════════════════════════════════════════════════════ -->
+  <canvas id="universe"></canvas>
+
+  <!-- Drafting scale / progress indicator -->
+  <div id="progress-bar"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       MEGALOPHOBIA: VERTICAL ELEVATION RULER
+  ════════════════════════════════════════════════════ -->
+  <aside class="megalith-elevation-ruler" id="elevationRuler" aria-hidden="true">
+    <div class="ruler-header mono">
+      <span class="ruler-indicator-dot"></span>
+      <span class="ruler-title">ELEVATION</span>
+      <span class="ruler-live-val" id="rulerLiveVal">+840.0M</span>
+    </div>
+    <div class="ruler-track">
+      <div class="ruler-needle" id="rulerNeedle"></div>
+      <div class="ruler-mark rm-1"><span class="ruler-tick"></span><span class="ruler-label mono">+1480M // APEX</span></div>
+      <div class="ruler-mark rm-2"><span class="ruler-tick"></span><span class="ruler-label mono">+1120M // PYLON</span></div>
+      <div class="ruler-mark rm-3"><span class="ruler-tick"></span><span class="ruler-label mono">+840M // MONOLITH</span></div>
+      <div class="ruler-mark rm-4"><span class="ruler-tick"></span><span class="ruler-label mono">+560M // CORE</span></div>
+      <div class="ruler-mark rm-5"><span class="ruler-tick"></span><span class="ruler-label mono">+280M // BUTTRESS</span></div>
+      <div class="ruler-mark rm-6"><span class="ruler-tick"></span><span class="ruler-label mono">+000M // DATUM</span></div>
+      <div class="ruler-mark rm-7"><span class="ruler-tick"></span><span class="ruler-label mono">-120M // BEDROCK</span></div>
+    </div>
+    <div class="ruler-footer mono">
+      <span>MASS: 4.8M T</span>
+    </div>
+  </aside>
+
+  <!-- Architectural drafting reticle cursor -->
+  <div id="cursor-outer">
+    <span class="reticle-tick rt-top"></span>
+    <span class="reticle-tick rt-right"></span>
+    <span class="reticle-tick rt-bottom"></span>
+    <span class="reticle-tick rt-left"></span>
+  </div>
+  <div id="cursor-inner"></div>
+
+  <!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+  <nav id="nav">
+    <div class="nav-wrap">
+      <a href="#hero" class="nav-logo">
+        <span class="logo-box">ARCH</span>
+        <span class="logo-rest">SAIM SHAKEEL</span>
+        <span class="logo-code mono">SYS-26</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#work"    data-nav><span class="nav-idx mono">01.</span> MONOLITHS // WORK</a></li>
+        <li><a href="#links"   data-nav><span class="nav-idx mono">02.</span> RELAYS // LINKS</a></li>
+        <li><a href="#about"   data-nav><span class="nav-idx mono">03.</span> DOSSIER // ABOUT</a></li>
+        <li><a href="#contact" data-nav><span class="nav-idx mono">04.</span> DISPATCH // CONTACT</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════ HERO ══════════════════════════════ -->
+  <section id="hero" class="s-hero">
+
+    <!-- Megalophobic Looming Background Text -->
+    <div class="megalith-bg-watermark" aria-hidden="true">MONOLITH</div>
+
+    <div class="hero-grid">
+
+      <!-- Left: Monolithic Typography & Manifesto -->
+      <div class="hero-left">
+        <div class="hero-eyebrow reveal" data-delay="0">
+          <span class="terracotta-beacon"></span>
+          <span class="mono eyebrow-code">// ARCHITECTURAL SECTOR &bull; 26.84°N 80.95°E &bull; MONOLITHIC SYSTEMS</span>
+        </div>
+        <h1 class="hero-heading reveal" data-delay="100">
+          <span class="line arch-title-top">ENGINEERING</span>
+          <span class="line terracotta-text">MONOLITHIC SYSTEMS</span>
+          <span class="line arch-title-bot">&amp; ANDROID ARCHITECTURE</span>
+        </h1>
+        <p class="hero-sub reveal" id="heroSub" data-delay="300">
+          I architect resilient Python backend monoliths and fault-tolerant Android systems with Kotlin — built on principles of structural integrity, precision engineering, and monumental scale.
+        </p>
+
+        <!-- Megalophobic Scale Comparison & Telemetry Bar -->
+        <div class="megalith-scale-telemetry mono reveal" data-delay="380">
+          <span class="mst-item"><span class="mst-dot"></span>SCALE: TITANIC</span>
+          <span class="mst-sep">|</span>
+          <span class="mst-item">ELEVATION: +840.0M</span>
+          <span class="mst-sep">|</span>
+          <span class="mst-item">MASS: 4.8×10⁶ TONS</span>
+          <span class="mst-sep">|</span>
+          <span class="mst-item">LOAD: 580 MPa</span>
+        </div>
+
+        <div class="hero-actions reveal" data-delay="450">
+          <a href="#work"    class="btn-brutalist btn-primary-arch">
+            <span class="btn-corner-cut"></span>
+            <span class="btn-text">[ INSPECTION // VIEW MONOLITHS ]</span>
+          </a>
+          <a href="#contact" class="btn-brutalist btn-secondary-arch">
+            <span class="btn-text">[ TRANSMIT // DIRECT DISPATCH ]</span>
+          </a>
+        </div>
+
+        <!-- Monolithic Structural Stats -->
+        <div class="hero-stats reveal" data-delay="600">
+          <div class="stat-plinth">
+            <span class="stat-n">Fresher</span>
+            <!-- <span class="stat-l mono">YEARS // YRS ENG</span> -->
+            <span class="stat-foot-spec mono">EXP: LVL-I</span>
+          </div>
+          <div class="stat-div"></div>
+          <div class="stat-plinth">
+            <span class="stat-n">10K+</span>
+            <span class="stat-l mono">OPERATIONS // DAILY TXN</span>
+            <span class="stat-foot-spec mono">LATENCY &lt;50MS</span>
+          </div>
+          <div class="stat-div"></div>
+          <div class="stat-plinth">
+            <span class="stat-n">99.9%</span>
+            <span class="stat-l mono">RELIABILITY // UPTIME</span>
+            <span class="stat-foot-spec mono">FAULT TOLERANT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Constructivist Portrait Monument -->
+      <div class="hero-right reveal" data-delay="200" id="heroRight">
+        <div class="monument-system" id="orbSystem">
+          <!-- Brutalist outer geometric brackets -->
+          <div class="bracket-frame bf1"></div>
+          <div class="bracket-frame bf2"></div>
+          <!-- Rotating drafting calipers -->
+          <div class="caliper-ring cr1"></div>
+          <div class="caliper-ring cr2"></div>
+          <!-- Architectural drafting crosshairs -->
+          <div class="crosshair ch-h"></div>
+          <div class="crosshair ch-v"></div>
+          <div class="corner-pin cp-tl">+</div>
+          <div class="corner-pin cp-tr">+</div>
+          <div class="corner-pin cp-bl">+</div>
+          <div class="corner-pin cp-br">+</div>
+          <!-- Megalophobic Scale Caliper Guide -->
+          <div class="monument-height-guide mono">
+            <span class="mh-top">+840M</span>
+            <span class="mh-line"></span>
+            <span class="mh-human">[ 1.8M ]</span>
+            <span class="mh-bot">+000M</span>
+          </div>
+          <!-- Monolithic Photo Plinth with Concrete Tie-holes -->
+          <div class="monument-photo-wrap">
+            <span class="tie-hole th-tl"></span>
+            <span class="tie-hole th-tr"></span>
+            <span class="tie-hole th-bl"></span>
+            <span class="tie-hole th-br"></span>
+            <img src="res/hero-visual.jpg" alt="Saim Shakeel - Backend & Android Engineer" class="monument-photo" id="heroPhoto">
+            <div class="monument-grid-overlay"></div>
+            <div class="monument-formwork-seam"></div>
+          </div>
+        </div>
+        <!-- Industrial Status Plaque -->
+        <div class="status-plaque">
+          <span class="status-indicator"></span>
+          <span class="mono plaque-text">STATUS: OPERATIONAL // SYSTEM ACTIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architectural elevation scroll hint -->
+    <div class="scroll-hint">
+      <div class="scroll-axis">
+        <span class="axis-arrow">&darr;</span>
+        <div class="scroll-line"></div>
+      </div>
+      <span class="mono scroll-txt">ELEVATION // DESCEND</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ WORK ══════════════════════════════ -->
+  <section id="work" class="s-work">
+    <!-- Looming Megalophobic Section Watermark -->
+    <div class="megalith-bg-watermark" aria-hidden="true">COLOSSUS</div>
+
+    <div class="region-tag mono">[ MEGASTRUCTURE ARCHIVE // MONOLITH CATALOG &bull; SECTOR-01 ]</div>
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="eyebrow mono">// TECHNICAL REGISTRY &bull; SELECTED WORKS</span>
+        <h2>Monolithic <em>Creations</em></h2>
+        <p>Production backend monoliths, high-throughput transaction engines, and fault-tolerant Android systems engineered for monumental scale</p>
+        <div class="megalith-section-dimension mono">[ LOAD-BEARING SPAN: 460M &bull; STRUCTURAL MASS: 1.2M TONS &bull; SEISMIC: CLASS IX ]</div>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- Card 1 — Featured Tower -->
+        <article class="project-card featured reveal" data-body="supernova">
+          <div class="card-inner">
+            <!-- Concrete Formwork Tie-Holes -->
+            <span class="tie-hole th-tl"></span>
+            <span class="tie-hole th-tr"></span>
+            <span class="tie-hole th-bl"></span>
+            <span class="tie-hole th-br"></span>
+
+            <div class="card-visual">
+              <div class="card-canvas-wrap">
+                <canvas class="body-canvas" data-type="supernova"></canvas>
+              </div>
+              <div class="card-spec-tag mono">MONOLITH 01 // KINETIC TOWER</div>
+              <div class="card-corner-stamp">SYS-A</div>
+              <div class="card-altitude-callout mono">ELEV: +740M</div>
+            </div>
+            <div class="card-body">
+              <span class="project-cat mono">[ BACKEND ARCHITECTURE &bull; PYTHON ]</span>
+              <h3>E-Commerce Backend API</h3>
+              <p>Monolithic RESTful transaction engine engineered with Django &amp; PostgreSQL. Features connection pooling, distributed caching, and automated idempotency handling <strong>10K+ daily transactions</strong> with sub-50ms latency.</p>
+              <div class="tag-row">
+                <span class="tag">Django</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">REST API</span>
+                <span class="tag">Docker</span>
+                <span class="tag">Redis</span>
+              </div>
+              <a href="#" class="card-link">[ SPECIFICATION // VIEW BLUEPRINT ] <span class="arr">&rarr;</span></a>
+            </div>
+          </div>
+          <div class="card-border-glow"></div>
+        </article>
+
+        <!-- Card 2 — Modular Facade -->
+        <article class="project-card reveal" data-body="pulsar">
+          <div class="card-inner">
+            <!-- Concrete Formwork Tie-Holes -->
+            <span class="tie-hole th-tl"></span>
+            <span class="tie-hole th-tr"></span>
+            <span class="tie-hole th-bl"></span>
+            <span class="tie-hole th-br"></span>
+
+            <div class="card-visual">
+              <div class="card-canvas-wrap">
+                <canvas class="body-canvas" data-type="pulsar"></canvas>
+              </div>
+              <div class="card-spec-tag mono">MONOLITH 02 // PRECAST FACADE</div>
+              <div class="card-corner-stamp">APP-K</div>
+              <div class="card-altitude-callout mono">ELEV: +480M</div>
+            </div>
+            <div class="card-body">
+              <span class="project-cat mono">[ ANDROID SYSTEM &bull; KOTLIN ]</span>
+              <h3>Fitness Architecture App</h3>
+              <p>Constructed with modern declarative UI via Jetpack Compose and local offline-first SQLite through Room DB. Delivers real-time telemetry tracking, background sensor synchronization, and comprehensive biometrics analytics.</p>
+              <div class="tag-row">
+                <span class="tag">Kotlin</span>
+                <span class="tag">Jetpack Compose</span>
+                <span class="tag">Room DB</span>
+                <span class="tag">Coroutines</span>
+              </div>
+              <a href="#" class="card-link">[ SPECIFICATION // VIEW BLUEPRINT ] <span class="arr">&rarr;</span></a>
+            </div>
+          </div>
+          <div class="card-border-glow"></div>
+        </article>
+
+        <!-- Card 3 — Rotunda Radar -->
+        <article class="project-card reveal" data-body="blackhole">
+          <div class="card-inner">
+            <!-- Concrete Formwork Tie-Holes -->
+            <span class="tie-hole th-tl"></span>
+            <span class="tie-hole th-tr"></span>
+            <span class="tie-hole th-bl"></span>
+            <span class="tie-hole th-br"></span>
+
+            <div class="card-visual">
+              <div class="card-canvas-wrap">
+                <canvas class="body-canvas" data-type="blackhole"></canvas>
+              </div>
+              <div class="card-spec-tag mono">MONOLITH 03 // ROTUNDA OBSERVATORY</div>
+              <div class="card-corner-stamp">API-F</div>
+              <div class="card-altitude-callout mono">ELEV: +320M</div>
+            </div>
+            <div class="card-body">
+              <span class="project-cat mono">[ ASYNC BACKEND &bull; FASTAPI ]</span>
+              <h3>Task Management Protocol</h3>
+              <p>High-concurrency task orchestration engine leveraging Python FastAPI and asynchronous WebSockets. Implements role-based access tokens, live duplex event pipelines, and real-time operational status dashboards.</p>
+              <div class="tag-row">
+                <span class="tag">FastAPI</span>
+                <span class="tag">Python 3.12</span>
+                <span class="tag">WebSocket</span>
+                <span class="tag">AsyncIO</span>
+              </div>
+              <a href="#" class="card-link">[ SPECIFICATION // VIEW BLUEPRINT ] <span class="arr">&rarr;</span></a>
+            </div>
+          </div>
+          <div class="card-border-glow"></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ LINKS ═════════════════════════════ -->
+  <section id="links" class="s-links">
+    <!-- Looming Megalophobic Section Watermark -->
+    <div class="megalith-bg-watermark" aria-hidden="true">RELAYS</div>
+
+    <div class="region-tag mono">[ EXTERNAL RELAYS // NETWORK PROTOCOL &bull; SECTOR-02 ]</div>
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="eyebrow mono">// TELEMETRY &amp; RESOURCES &bull; SIGNAL RELAYS</span>
+        <h2>Reference <em>Dossiers</em></h2>
+        <p>Direct dispatches, machine learning laboratories, verified deployments, and published technical documentation</p>
+        <div class="megalith-section-dimension mono">[ RELAY MAST: +720M &bull; TRANSMISSION RADIUS: 4,800 KM &bull; 4.7 GHz BEAM ]</div>
+      </div>
+
+      <div class="links-grid">
+        <a href="https://colab.research.google.com/drive/1I4OftnWvh8kix3Jxvd7Y7GWWhY6c3hJp#scrollTo=SRTdJyGlak0y"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-01 // AI LAB ]</span>
+            <span class="lc-stamp">RESEARCH</span>
+          </div>
+          <h4>Deep Learning Project</h4>
+          <span class="lc-url mono">colab.research.google.com</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://prediction-analysis-bice.vercel.app/"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-02 // SYSTEM ]</span>
+            <span class="lc-stamp">ANALYTICS</span>
+          </div>
+          <h4>Prediction Analysis</h4>
+          <span class="lc-url mono">prediction-analysis-bice.vercel.app</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://smart-content-generator.streamlit.app/"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-03 // UTILITY ]</span>
+            <span class="lc-stamp">GENERATOR</span>
+          </div>
+          <h4>Smart Content Generator</h4>
+          <span class="lc-url mono">smart-content-generator.streamlit.app</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://jobnagri.com/"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-04 // PLATFORM ]</span>
+            <span class="lc-stamp">PORTAL</span>
+          </div>
+          <h4>JobNagri Platform</h4>
+          <span class="lc-url mono">jobnagri.com</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://genzigs.com/"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-05 // PORTAL ]</span>
+            <span class="lc-stamp">PROJECT</span>
+          </div>
+          <h4>GenZigs</h4>
+          <span class="lc-url mono">genzigs.com</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://tasbih.world/"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-06 // UTILITY ]</span>
+            <span class="lc-stamp">SERVICE</span>
+          </div>
+          <h4>Tasbih World</h4>
+          <span class="lc-url mono">tasbih.world</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+        <a href="https://sites.google.com/view/privacy-policy-daylio/home"
+           target="_blank" rel="noopener noreferrer" class="link-card reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <div class="lc-badge-row">
+            <span class="lc-code mono">[ DOC-07 // POLICY ]</span>
+            <span class="lc-stamp">POLICY</span>
+          </div>
+          <h4>Daylio Privacy Policy</h4>
+          <span class="lc-url mono">Daylio Policy Portal</span>
+          <span class="lc-arrow">&nearr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ ABOUT ═════════════════════════════ -->
+  <section id="about" class="s-about">
+    <!-- Looming Megalophobic Section Watermark -->
+    <div class="megalith-bg-watermark" aria-hidden="true">BUNKER</div>
+
+    <div class="region-tag mono">[ PERSONNEL DOSSIER // DECLASSIFIED &bull; SECTOR-03 ]</div>
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="eyebrow mono">// ENGINEERING PROFILE &bull; PERSONNEL RECORD</span>
+        <h2>Structural <em>Dossier</em></h2>
+        <p>Seven years of architecting robust backends, mobile systems, and high-concurrency database infrastructures</p>
+        <div class="megalith-section-dimension mono">[ SUB-FOUNDATION DEPTH: -85.0M &bull; COMPRESSION: 580 MPa &bull; CAST PRECAST VAULT ]</div>
+      </div>
+
+      <div class="about-grid">
+
+        <!-- Bio + Skills -->
+        <div class="about-left reveal">
+          <div class="dossier-header-bar mono">
+            <span>[ ENGINEER DOSSIER // ENG-SPEC ]</span>
+            <span class="dossier-id">NO. 963-SS</span>
+          </div>
+          <h3>Monolithic Foundations in Python &amp; Kotlin</h3>
+          <p>With over <strong>7 years</strong> of professional engineering experience, I specialize in crafting monolithic, high-throughput backend systems in Python and constructing resilient native Android applications with Kotlin.</p>
+          <p>My methodology treats software development with the rigor of structural architecture: every schema is load-tested, every API endpoint is reinforced against concurrency spikes, and every mobile client is engineered for durability, battery efficiency, and offline resilience.</p>
+
+          <div class="skills-block">
+            <div class="skill-group">
+              <h4 class="sg-title mono">[ DIVISION I &bull; BACKEND ARCHITECTURE ]</h4>
+              <div class="skill-row"><span class="sk-name mono">Python Core</span>   <span class="sk-bar"><span class="sk-fill" data-w="95"></span></span><span class="sk-pct mono">95%</span></div>
+              <div class="skill-row"><span class="sk-name mono">Django / Flask</span> <span class="sk-bar"><span class="sk-fill" data-w="88"></span></span><span class="sk-pct mono">88%</span></div>
+              <div class="skill-row"><span class="sk-name mono">FastAPI / Async</span><span class="sk-bar"><span class="sk-fill" data-w="90"></span></span><span class="sk-pct mono">90%</span></div>
+            </div>
+            <div class="skill-group">
+              <h4 class="sg-title mono">[ DIVISION II &bull; MOBILE SYSTEMS ]</h4>
+              <div class="skill-row"><span class="sk-name mono">Kotlin Native</span>  <span class="sk-bar"><span class="sk-fill" data-w="92"></span></span><span class="sk-pct mono">92%</span></div>
+              <div class="skill-row"><span class="sk-name mono">Jetpack Compose</span><span class="sk-bar"><span class="sk-fill" data-w="85"></span></span><span class="sk-pct mono">85%</span></div>
+              <div class="skill-row"><span class="sk-name mono">Room SQLite</span>    <span class="sk-bar"><span class="sk-fill" data-w="82"></span></span><span class="sk-pct mono">82%</span></div>
+            </div>
+            <div class="skill-group">
+              <h4 class="sg-title mono">[ DIVISION III &bull; INFRASTRUCTURE &amp; DATA ]</h4>
+              <div class="skill-row"><span class="sk-name mono">REST &amp; WebSocket</span><span class="sk-bar"><span class="sk-fill" data-w="96"></span></span><span class="sk-pct mono">96%</span></div>
+              <div class="skill-row"><span class="sk-name mono">PostgreSQL Core</span> <span class="sk-bar"><span class="sk-fill" data-w="88"></span></span><span class="sk-pct mono">88%</span></div>
+              <div class="skill-row"><span class="sk-name mono">Docker Container</span><span class="sk-bar"><span class="sk-fill" data-w="80"></span></span><span class="sk-pct mono">80%</span></div>
+              <div class="skill-row"><span class="sk-name mono">CI/CD Pipelines</span>  <span class="sk-bar"><span class="sk-fill" data-w="78"></span></span><span class="sk-pct mono">78%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Process / Construction Protocol -->
+        <div class="about-right reveal">
+          <div class="mission-log">
+            <div class="ml-header mono">
+              <span class="ml-tag">[ CONSTRUCTION PROTOCOL ]</span>
+              <span class="ml-title">ENGINEERING PROTOCOL</span>
+            </div>
+            <div class="ml-steps">
+              <div class="ml-step">
+                <div class="ml-num mono">01</div>
+                <div class="ml-line"></div>
+                <div class="ml-content">
+                  <h4>Structural Analysis</h4>
+                  <p>In-depth architectural scoping, domain constraint mapping, database schema sizing, and stress-factor calculations.</p>
+                </div>
+              </div>
+              <div class="ml-step">
+                <div class="ml-num mono">02</div>
+                <div class="ml-line"></div>
+                <div class="ml-content">
+                  <h4>Drafting &amp; Blueprinting</h4>
+                  <p>Designing contract-first OpenAPI definitions, relational constraints, concurrency models, and Android view hierarchy.</p>
+                </div>
+              </div>
+              <div class="ml-step">
+                <div class="ml-num mono">03</div>
+                <div class="ml-line"></div>
+                <div class="ml-content">
+                  <h4>Monolithic Assembly</h4>
+                  <p>Developing robust Python backend services, asynchronous worker threads, reactive Kotlin Compose layers, and Room DB caches.</p>
+                </div>
+              </div>
+              <div class="ml-step last">
+                <div class="ml-num mono">04</div>
+                <div class="ml-content">
+                  <h4>Stress Verification</h4>
+                  <p>Rigorous load testing, memory profiling, benchmark profiling, containerized deployment, and continuous integration.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ CONTACT ═══════════════════════════ -->
+  <section id="contact" class="s-contact">
+    <!-- Looming Megalophobic Section Watermark -->
+    <div class="megalith-bg-watermark" aria-hidden="true">DISPATCH</div>
+
+    <div class="region-tag mono">[ DIRECT LINE // DISPATCH TERMINAL &bull; WIRE-04 ]</div>
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="eyebrow mono">// COMMUNICATIONS DESK &bull; DISPATCH TERMINAL</span>
+        <h2>Establish <em>Contact</em></h2>
+        <p>Seeking an experienced architect for your backend systems or Android projects? Transmit a direct operational dispatch.</p>
+        <div class="megalith-section-dimension mono">[ DISPATCH MAST: +340M &bull; TRANSMIT POWER: 50 kW &bull; DIRECT RELAY ]</div>
+      </div>
+
+      <div class="contact-grid">
+
+        <!-- Info -->
+        <div class="contact-info reveal">
+          <div class="dossier-stamp mono">[ OFFICIAL FREQUENCY ]</div>
+          <h3>Constructing enduring digital monoliths</h3>
+          <p>I am available for senior backend architecture, high-load Python API development, and specialized native Android applications. Transmit your project blueprint.</p>
+
+          <div class="contact-details">
+            <div class="cd-item">
+              <span class="cd-icon mono">&#9632;</span>
+              <div>
+                <span class="cd-label mono">DIRECT WIRE // EMAIL</span>
+                <a href="mailto:aims3328@gmail.com" class="cd-val">aims3328@gmail.com</a>
+              </div>
+            </div>
+            <div class="cd-item">
+              <span class="cd-icon mono">&#9650;</span>
+              <div>
+                <span class="cd-label mono">COORDINATES // LOCATION</span>
+                <span class="cd-val">Uttar Pradesh, India [26.84°N &bull; 80.95°E]</span>
+              </div>
+            </div>
+            <div class="cd-item">
+              <span class="cd-icon mono">&#9670;</span>
+              <div>
+                <span class="cd-label mono">NETWORKS // EXTERNAL RELAYS</span>
+                <div class="socials">
+                  <a href="https://www.linkedin.com/in/saim-shakeel/" target="_blank" rel="noopener noreferrer" class="social-btn mono">[ LINKEDIN &nearr; ]</a>
+                  <a href="https://github.com/saim963" target="_blank" rel="noopener noreferrer" class="social-btn mono">[ GITHUB &nearr; ]</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brutalist Terminal Form -->
+        <div class="contact-form-wrap reveal">
+          <span class="tie-hole th-tl"></span>
+          <span class="tie-hole th-tr"></span>
+          <span class="tie-hole th-bl"></span>
+          <span class="tie-hole th-br"></span>
+          <div class="terminal-bar mono">
+            <span class="tb-title">[ TELEGRAPH DISPATCH // TRANSMIT FORM ]</span>
+            <span class="tb-id">CANAL-4</span>
+          </div>
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-field">
+              <label for="fname" class="mono">[ 01 ] IDENTIFIER // YOUR NAME</label>
+              <input type="text" id="fname" name="name" placeholder="Name or Organization" required autocomplete="name">
+            </div>
+            <div class="form-field">
+              <label for="femail" class="mono">[ 02 ] RELAY CHANNEL // YOUR EMAIL</label>
+              <input type="email" id="femail" name="email" placeholder="official@domain.com" required autocomplete="email">
+            </div>
+            <div class="form-field">
+              <label for="fmsg" class="mono">[ 03 ] TRANSMISSION // MESSAGE SPEC</label>
+              <textarea id="fmsg" name="message" rows="5" placeholder="Detail your project requirements, timeline, and architectural specifications…" required></textarea>
+            </div>
+            <button type="submit" class="btn-brutalist btn-send">
+              <span class="btn-corner-cut"></span>
+              <span class="btn-text">[ TRANSMIT DISPATCH // EXECUTE ]</span>
+              <span class="btn-icon">&rarr;</span>
+            </button>
+            <div class="form-feedback mono" id="formFeedback"></div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ FOOTER ════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-wrap">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">
+          <span class="logo-box">ARCH</span>
+          <span class="logo-rest">SAIM SHAKEEL</span>
+        </a>
+        <p>Architecting scalable Python backend solutions and native Android systems with structural integrity.</p>
+        <span class="mono footer-coords">[ 26.84°N &bull; 80.95°E &bull; MONOLITHIC SECTOR &bull; SPEC-2026 ]</span>
+      </div>
+      <div class="footer-nav">
+        <span class="footer-col-title mono">// NAVIGATION INDEX</span>
+        <a href="#work" class="mono">[01] MONOLITHS // WORK</a>
+        <a href="#links" class="mono">[02] RELAYS // LINKS</a>
+        <a href="#about" class="mono">[03] DOSSIER // ABOUT</a>
+        <a href="#contact" class="mono">[04] DISPATCH // CONTACT</a>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-col-title mono">// SYSTEM INTEGRITY</span>
+        <p class="mono">&copy; 2026 SAIM SHAKEEL</p>
+        <p class="mono footer-signal">&#9632; SYSTEM OPERATIONAL // VERIFIED ARCHITECTURE</p>
+        <p class="mono footer-palette">PALETTE: 7A828A &bull; A3AAAE &bull; C2C7C5 &bull; 9C8E85 &bull; 8A6552</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="intro.js"></script>
+  <script src="script.js"></script>
+  <!-- added for the showcase copy only -->
+  <a href="../" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:1200;padding:.7rem 1.1rem;background:#0d1320;color:#f3efe9;font:500 .85rem Inter,sans-serif;border:1px solid #f3efe955;border-radius:99px">&larr; All three phases</a>
+  <script>
+    document.addEventListener('submit', e => { e.preventDefault(); e.stopImmediatePropagation();
+      const f = document.getElementById('formFeedback'); if (f) f.textContent = 'This is a showcase copy, so the form is switched off. Please use the email address instead.'; }, true);
+  </script>
+</body>
+</html>
