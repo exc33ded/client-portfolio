@@ -70,8 +70,19 @@
 </div>
 
 <p id="why">This is the simple version, because your browser is not using the graphics card. For the 3D mountain, turn on graphics acceleration in the browser's settings and restart it, or <a href="?3d">open it anyway</a> (it will be slow).</p>
+<!--
+  EDIT THE BOARDS HERE. Each <section> below is one board, and everything about it is in that section.
+    id          its link (#about). If you change it, change the links to it in the menu (top of the page) and in "On the way down"
+    data-trail  its name on the trail at the bottom of the screen
+    data-width  its width in pixels on a computer; 640 if left out
+    data-menu   the id of the menu link to light up, when it is not the board's own
+    class       "ice" = ice board, "letter" = paper colours, none = wood
+  Order on the page = order down the mountain: move a section to move its board.
+  There are 9 places, so 9 boards at most; the last board always stands at the camp. More places have to be made in Blender (valley.py).
+  Text sizes and colours: journey/journey.css. Email address: the Contact board, in the form's action and in the list under it.
+-->
 <main id="content">
-  <section id="hello" data-trail="Start here">
+  <section id="hello" data-trail="Start here" data-width="700">
     <h1>Saim Shakeel</h1>
     <p class="lead">Python backend and Android developer, Uttar Pradesh, India</p>
     <p>I architect resilient Python backend monoliths and fault-tolerant Android systems with Kotlin, built on principles of structural integrity, precision engineering and monumental scale.</p>
@@ -101,7 +112,7 @@
     <p class="soon">Project link coming soon</p>
   </section>
 
-  <section id="fitness" data-trail="Fitness app">
+  <section id="fitness" data-trail="Fitness app" data-menu="ecommerce">
     <p class="kind">Project 2 of 3. Android, Kotlin</p>
     <h2>Fitness Architecture App</h2>
     <p>Constructed with modern declarative UI via Jetpack Compose and local offline-first SQLite through Room DB. Delivers real-time telemetry tracking, background sensor synchronization, and comprehensive biometrics analytics.</p>
@@ -110,7 +121,7 @@
     <p class="soon">Project link coming soon</p>
   </section>
 
-  <section id="tasks" data-trail="Task manager">
+  <section id="tasks" data-trail="Task manager" data-menu="ecommerce">
     <p class="kind">Project 3 of 3. Async backend, FastAPI</p>
     <h2>Task Management Protocol</h2>
     <p>High-concurrency task orchestration engine leveraging Python FastAPI and asynchronous WebSockets. Implements role-based access tokens, live duplex event pipelines, and real-time operational status dashboards.</p>
@@ -133,7 +144,7 @@
     </ul>
   </section>
 
-  <section id="skills" class="ice" data-trail="Skills">
+  <section id="skills" class="ice" data-trail="Skills" data-width="800">
     <h2>Skills</h2>
     <div class="bands">
       <div><h3>Backend</h3><ul>
@@ -145,7 +156,7 @@
     </div>
   </section>
 
-  <section id="process" data-trail="How I work">
+  <section id="process" data-trail="How I work" data-width="800">
     <h2>How I work</h2>
     <ol class="steps">
       <li><h3>Structural Analysis</h3><p>In-depth architectural scoping, domain constraint mapping, database schema sizing, and stress-factor calculations.</p></li>
@@ -155,16 +166,16 @@
     </ol>
   </section>
 
-  <section id="about" data-trail="About">
+  <section id="about" data-trail="About" data-width="680">
     <div class="face"><img src="res/hero-visual.jpg" alt="Saim Shakeel" width="120" height="120"><div><h2>About me</h2><p class="lead">Foundations in Python &amp; Kotlin</p></div></div>
     <p>With over 7 years of building software, I specialize in crafting monolithic, high-throughput backend systems in Python and constructing resilient native Android applications with Kotlin.</p>
     <p>My methodology treats software development with the rigor of structural architecture: every schema is load-tested, every API endpoint is reinforced against concurrency spikes, and every mobile client is engineered for durability, battery efficiency, and offline resilience.</p>
   </section>
 
-  <section id="contact" class="letter" data-trail="Contact">
+  <section id="contact" class="letter" data-trail="Contact" data-width="760">
     <h2>Write to me</h2>
     <p>I am available for backend architecture, high-load Python API development, and specialized native Android applications.</p>
-    <form id="form">
+    <form id="form" action="mailto:aims3328@gmail.com">
       <label>Your name <input name="name" required autocomplete="name"></label>
       <label>Your email <input name="email" type="email" required autocomplete="email"></label>
       <label class="wide">Message <textarea name="message" rows="4" required></textarea></label>

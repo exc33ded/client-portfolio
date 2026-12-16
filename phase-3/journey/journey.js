@@ -12,12 +12,12 @@ initForm();
 if (root.classList.contains('live')) start().catch(e => { console.error(e); location.replace('?text' + location.hash); });   // no 3D: same content, plain page
 
 function initForm() {
-  const form = $('form'), said = $('said');
+  const form = $('form'), said = $('said'), to = form.getAttribute('action').replace('mailto:', '');      // the address is set in index.html
   form.addEventListener('submit', e => {                       // no server behind this site: hand the finished message to the visitor's own email app
     e.preventDefault();
     const d = new FormData(form);
-    location.href = `mailto:aims3328@gmail.com?subject=${encodeURIComponent('Message from ' + d.get('name'))}&body=${encodeURIComponent(`${d.get('message')}\n\n${d.get('name')}\n${d.get('email')}`)}`;
-    said.textContent = 'Press send in your email app. If nothing opened, write to aims3328@gmail.com.';
+    location.href = `mailto:${to}?subject=${encodeURIComponent('Message from ' + d.get('name'))}&body=${encodeURIComponent(`${d.get('message')}\n\n${d.get('name')}\n${d.get('email')}`)}`;
+    said.textContent = `Press send in your email app. If nothing opened, write to ${to}.`;
   });
 }
 
@@ -211,12 +211,12 @@ async function start() {
   const wood = patch(new THREE.MeshLambertMaterial({ color: 0x8a6039 }), { vary: 'varying vec3 wp, wn;', vert: WORLD, uniforms: { D }, uni: 'uniform sampler2D D;',
     color: 'vec3 g=texture2D(D,vec2(wp.x*.13+wp.z*.2,wp.y*2.3)).rgb,k=texture2D(D,wp.xy*.9).rgb; diffuseColor.rgb*=.45+.75*g.r+.25*k.g;' });
   const plankG = model('Plank').geometry, postG = model('Post').geometry, cubeG = new THREE.BoxGeometry(1, 1, 1), lantern = model('Lantern');
-  // which of the valley's places (named in world.json after the first order) each board stands in; their order down the hill must match index.html
-  const PLACE = { hello: 'hello', ecommerce: 'p1', fitness: 'p2', tasks: 'p3', links: 'skills', skills: 'process', process: 'links', about: 'about', contact: 'contact' };
-  const WIDE = { skills: 800, process: 800, contact: 760, about: 680, hello: 700, links: 640 };
+  // boards are edited in index.html: the first section takes the highest place in world.json, the next one the place below it, and the last one always the camp
+  const places = Object.values(world.stops).sort((a, b) => a.y - b.y), boards = [...document.querySelectorAll('#content > section')];
   const stops = [{ id: '', name: 'Ridge', y: 0 }];
-  for (const el of document.querySelectorAll('#content > section')) {
-    const w = world.stops[PLACE[el.id]], s = { id: el.id, name: el.dataset.trail, el, y: w.y, side: w.side, group: new THREE.Group(), sign: new CSS3DObject(document.createElement('div')) };
+  for (const [i, el] of boards.entries()) {
+    const w = places[i] && i === boards.length - 1 ? places.at(-1) : places[i]; if (!w) throw new Error(`No place in the valley for board "${el.id}": there are ${places.length}`);
+    const s = { id: el.id, name: el.dataset.trail, el, y: w.y, side: w.side, group: new THREE.Group(), sign: new CSS3DObject(document.createElement('div')) };
     s.sign.element.append(el); Object.assign(s.sign.element.style, { pointerEvents: 'none', willChange: 'transform' }); $('content').append(s.sign.element);      // a holder, because Chrome ignores clicks on an element that both scrolls and is placed in 3D
     scene.add(s.group); signs.add(s.sign); stops.push(s);
   }
@@ -240,7 +240,7 @@ async function start() {
     for (const s of stops) {
       if (!s.el) continue;
       s.sign.element.style.display = '';                         // hidden boards have no size
-      const st = s.el.style, want = phone ? Math.min(VW - 28, 440) : Math.min(WIDE[s.id] || 640, VW - 60);
+      const st = s.el.style, want = phone ? Math.min(VW - 28, 440) : Math.min(+s.el.dataset.width || 640, VW - 60);
       st.setProperty('--w', want + 'px'); st.setProperty('--mh', 'none');
       const fit = clamp((room - 26) / s.el.offsetHeight, 0.86, phone ? 1 : 1.12);
       st.setProperty('--mh', Math.floor((room - 22) / fit) + 'px');                                            // very short windows: the board itself scrolls
@@ -248,7 +248,7 @@ async function start() {
       const t = trail(s.y), bx = t.x + s.side * Math.max(2.5, bw / 2 + 0.95), c = s.centre = V(bx, ground(bx, t.z) + bh / 2 + 0.42, t.z);
       s.group.position.copy(c); s.group.rotation.set(0, -s.side * 0.10, 0); s.group.clear();
       const add = (g, m, x, y, z, sx, sy, sz, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz; o.receiveShadow = true; s.group.add(o); };
-      if (s.id === 'skills') add(cubeG, frost, 0, -0.1, -0.16, bw + 0.22, bh + 0.5, 0.26);
+      if (s.el.classList.contains('ice')) add(cubeG, frost, 0, -0.1, -0.16, bw + 0.22, bh + 0.5, 0.26);
       else {
         const n = Math.ceil((bh + 0.12) / 0.24), ph = (bh + 0.12) / n;
         const all = new THREE.InstancedMesh(plankG, wood, n); all.receiveShadow = true; s.group.add(all);        // one draw for the whole board
@@ -415,7 +415,7 @@ async function start() {
   const list = $('trail').querySelector('ol'), next = $('next');
   for (const s of stops) if (s.el) { s.li = document.createElement('li'); s.li.innerHTML = `<a href="#${s.id}" aria-label="${s.name}">${s.name}</a>`; list.append(s.li); }
   function mark() {
-    const s = stops[at], n = stops[at + 1], menu = ['fitness', 'tasks'].includes(s.id) ? 'ecommerce' : s.id, current = (a, yes, v) => yes ? a.setAttribute('aria-current', v) : a.removeAttribute('aria-current');
+    const s = stops[at], n = stops[at + 1], menu = s.el?.dataset.menu || s.id, current = (a, yes, v) => yes ? a.setAttribute('aria-current', v) : a.removeAttribute('aria-current');
     root.classList.toggle('away', at > 0); root.dataset.stop = s.id || 'ridge';
     stops.forEach((q, i) => { if (q.el) { q.li.classList.toggle('done', i < at); current(q.li.firstChild, i === at, 'step'); } });
     document.querySelectorAll('#bar nav a').forEach(a => current(a, a.hash.slice(1) === menu, 'page'));
@@ -531,7 +531,7 @@ async function start() {
   renderer.setPixelRatio(0.15); renderer.setSize(VW, VH, false);                                                // tiny: this is about preparing, not looking
   flames.visible = true; await renderer.compileAsync(scene, camera);
   performance.mark('shaders ready'); for (at = 0; at < stops.length; at++) { still = false; draw(0); await pause(); }
-  performance.mark('warm'); const cost = t => { tier = t; sharpen(); return Math.max(bench(1, 4), bench(7, 4)); }, area = t => Math.min(devicePixelRatio || 1, SHARP[t]) ** 2, few = cost(1), many = cost(3), each = Math.max(0, many - few) / (area(3) - area(1));
+  performance.mark('warm'); const cost = t => { tier = t; sharpen(); return Math.max(bench(1, 4), bench(Math.min(7, stops.length - 1), 4)); }, area = t => Math.min(devicePixelRatio || 1, SHARP[t]) ** 2, few = cost(1), many = cost(3), each = Math.max(0, many - few) / (area(3) - area(1));
   for (tier = strong ? 5 : 3; tier > 1 && each * area(tier) > 6;) tier--;                                         // only the part that depends on sharpness counts
   sharpen();
   performance.mark('timed'); at = first; u = laid = stops[at].y; vel = gait = 0; dawn = at || intro ? 1 : 0; still = false;
